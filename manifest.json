@@ -1,7 +1,7 @@
 {
-  "name": "같이온 - 모임 관리",
-  "short_name": "같이온",
-  "description": "모임 만들기, 회원 명부, 일정 참석, 회비 장부를 한 곳에서",
+  "name": "라이언스클럽",
+  "short_name": "라이언스클럽",
+  "description": "라이언스클럽 회원 전용 앱: 회원수첩, 일정·출석, 게시판, 회비",
   "lang": "ko",
   "start_url": "./#home",
   "scope": "./",
@@ -9,7 +9,17 @@
   "background_color": "#ffffff",
   "theme_color": "#0f5b4a",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
