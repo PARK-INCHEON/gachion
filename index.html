@@ -235,7 +235,7 @@ function gcard(g){
 
 function evRow(g,e,showGroup){
   const d=parseD(e.date),my=e.att['me'],yes=Object.values(e.att).filter(v=>v==='yes').length,past=e.date<today;
-  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span>'</div><div style="min-width:0"><div class="t">'+esc(e.title)+'</div><div class="m">'+(showGroup?esc(g.name)+' · ':'')+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+'</div></div>'+
+  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span></div><div style="min-width:0"><div class="t">'+esc(e.title)+'</div><div class="m">'+(showGroup?esc(g.name)+' · ':'')+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+'</div></div>'+
   (isMem(g)&&e.rsvp&&!past?'<div class="rsvp" data-g="'+g.id+'" data-e="'+e.id+'"><button data-v="yes" class="'+(my==='yes'?'yes':'')+'">참석</button><button data-v="no" class="'+(my==='no'?'no':'')+'">불참</button></div>':'<span></span>')+'</div>';
 }
 
