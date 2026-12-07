@@ -100,6 +100,35 @@ h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:no
 .district-club span{text-align:right}
 .district-source{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding:14px 0 0;margin-top:20px}
 .district-source a{flex:none}
+.district-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.district-visual-card{display:grid;align-content:start;gap:3px;padding:8px;margin:0}
+.district-media{margin:0 0 12px}
+.district-media-open{width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;display:block}
+.district-media-open[hidden],.district-image-missing[hidden]{display:none}
+.district-media img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.district-media.portrait img{aspect-ratio:1;object-position:center 22%}
+.district-media.document img{aspect-ratio:4/5;object-fit:contain}
+.district-media.mark{max-width:115px}
+.district-media.mark img{aspect-ratio:1;object-fit:contain;padding:12px;background:#fff9e8}
+.district-media-large.portrait{max-width:180px}
+.district-media-large.document{max-width:315px}
+.district-visual-card .district-media{margin:0 0 6px}
+.district-article-grid .district-entry{border:1px solid var(--line);border-radius:12px;padding:8px}
+.district-article-grid .district-entry summary{padding:4px 0 8px}
+.district-article-grid .district-entry p{margin-left:0}
+.district-photo-icon{float:right;object-fit:contain;width:52px;height:52px;margin:0 0 4px 10px}
+.district-lightbox{width:min(96vw,730px);max-height:96vh;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.district-lightbox::backdrop{background:rgba(2,9,24,.78)}
+.district-lightbox form{text-align:right;margin-bottom:8px}
+.district-lightbox img{display:block;margin:auto;max-width:100%;max-height:74vh;object-fit:contain}
+.district-lightbox p{margin:8px 0;font-size:14px}
+.install-callout{display:flex;justify-content:flex-end;margin:12px 0 0}
+.install-callout button{display:inline-flex;align-items:center;gap:6px}
+.install-callout svg{width:18px;height:18px}
+.install-identity{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.install-identity img{width:58px;height:58px;border-radius:14px}
+.install-steps{margin:8px 0 0;padding-left:22px}
+.install-steps li+li{margin-top:6px}
 .ev{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ev:last-child{border-bottom:0}
 .day{text-align:center;border-radius:10px;background:var(--soft);padding:6px 0;line-height:1.15}
@@ -285,6 +314,39 @@ const DISTRICT_SECTIONS=[
 ];
 const DISTRICT_PAGES=Object.fromEntries(DISTRICT_SECTIONS.flatMap(([,pages])=>pages.map(([id,label,path])=>[id,{label,path}])));
 const DISTRICT_CHECKED='2026-12-07';
+const DISTRICT_ENTRY_IMAGES={
+  '33187':'/upfile/summernote/S261007145628.jpg',
+  '33186':'https://www.lions354c.com/upfile/summernote/S260930135323.jpg',
+  '32745':'/module/thumb.php?part=service_3&path=bbs&img=P260902165910.jpg',
+  '33240':'/module/thumb.php?part=local&path=bbs&img=P261116211530.jpg',
+  '33239':'/module/thumb.php?part=local&path=bbs&img=P261116213116.jpg',
+  '33263':'/module/thumb.php?part=club_news&path=bbs&img=P261202143358.png',
+  '33260':'/module/thumb.php?part=club_news&path=bbs&img=P261201014939.jpg',
+  '33257':'/upfile/summernote/S261130094927.jpg',
+  '33249':'/upfile/summernote/S261123170113.jpg',
+};
+const DISTRICT_PAGE_PHOTOS={
+  intro:[LIONS_EMBLEM,'국제라이온스 엠블럼','mark'],
+  lcif:[LIONS_EMBLEM,'국제라이온스 엠블럼','mark'],
+  about:['/images/ceo2.png','제45대 총재 박순','portrait'],
+  location:['/images/sub/branch/location/location.png','라이온스회관 위치 안내 지도','document'],
+};
+const DISTRICT_OFFICER_PHOTOS=[
+  ['총재','박순','/images/ceo2.png'],
+  ['직전총재','김남형','past-governor.jpg'],
+  ['제1부총재','신현진','vice-governor-1.jpg'],
+  ['제2부총재','신상기','vice-governor-2.jpg'],
+  ['사무총장','김종부 (다보)','secretary-general.jpg'],
+  ['사무부총장','김재중','secretary-deputy.jpg'],
+  ['의전부총장','김진','protocol-deputy.png'],
+  ['재무총장','이원선','treasurer-general.jpg'],
+  ['재무부총장','이기철','treasurer-deputy.jpg'],
+  ['감사','이명열','auditor-3.jpg'],
+  ['감사','오형락','auditor-1.jpg'],
+  ['감사','손준용','auditor-2.jpg'],
+];
+const DISTRICT_MAGAZINE_IMAGES=['P261204093925.png','P261102175754.png','P261102175657.png'];
+const DISTRICT_VOLUNTEER_ICONS=['focus_01_sight.png','focus_02_education.png','focus_03_environment.png','focus_04_health.png'];
 const DISTRICT_SERVICE=[
   ['동일클럽 김장 나눔 봉사','2026-12-02','/service/club_news.php?type=view&uid=33263',
     '동일클럽은 11월 24일 동대문구 신설동 주민센터에서 김장 김치를 나눴습니다. 김치는 지역의 취약계층 110가구에 전달됐습니다.'],
@@ -308,10 +370,7 @@ const DISTRICT_STORIES={
       ['교부금과 국제원조','지역사회 사업에는 일반교부금, 국제 협력 사업에는 국제원조 등 사업에 맞는 지원 프로그램이 있습니다.']]},
   about:{intro:'2026–2027 회기 354-C지구의 운영 방향을 소개합니다.', facts:[['제45대 총재','박순'],['회기 슬로건','봉사는 용기다']],
     sections:[['이번 회기 운영 방향','회원 확대, 봉사활동의 질 향상, 위원회 활성화, 클럽 운영 지원을 중심으로 회원이 참여하는 지구를 지향합니다.']]},
-  officers:{intro:'2026–2027 회기 지구 집행부 및 감사입니다.', facts:[
-    ['총재','박순'],['직전총재','김남형'],['제1부총재','신현진'],['제2부총재','신상기'],
-    ['사무총장','김종부 (다보)'],['사무부총장','김재중'],['의전부총장','김진'],
-    ['재무총장','이원선'],['재무부총장','이기철'],['감사','이명열 · 오형락 · 손준용']]},
+  officers:{intro:'2026–2027 회기 지구 집행부 및 감사입니다.'},
   location:{intro:'354-C지구 사무국은 라이온스회관 3층에 있습니다.', facts:[
     ['주소','서울특별시 동대문구 천호대로 455, 라이온스회관 3층'],
     ['지하철','5호선 장한평역에서 군자교 방향으로 도보 이동'],['전화','02-2242-6427']]},
@@ -563,6 +622,33 @@ const phImg=(k)=>{const c={'#ph1':['#0f5b4a','#3fb08a','단체 사진'],'#ph2':[
 
 const app=document.getElementById('app');
 let ui={coh:'all',q:'',board:'all',cm:null,sel:today,dueAll:false};
+let installPrompt=null,installedThisVisit=false;
+const standaloneMode=window.matchMedia('(display-mode: standalone)');
+const canOfferInstall=()=>!installedThisVisit&&!standaloneMode.matches&&navigator.standalone!==true;
+function installCallout(){
+  return canOfferInstall()?'<div class="install-callout"><button type="button" class="btn sm ghost" data-install>'+
+    ic('down')+'폰에 설치</button></div>':'';
+}
+async function requestInstall(){
+  if(!canOfferInstall())return;
+  if(!installPrompt){
+    location.hash='install';
+    return;
+  }
+  const prompt=installPrompt;
+  installPrompt=null;
+  try{
+    await prompt.prompt();
+    const choice=await prompt.userChoice;
+    if(choice.outcome==='accepted'){
+      installedThisVisit=true;
+      soft();
+    }else if(location.hash==='#install')render();
+  }catch(e){
+    if(location.hash==='#install')render();
+    else location.hash='install';
+  }
+}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 function applyDesign(node,club){
   node.style.setProperty('--club',colorOf(club));
@@ -640,7 +726,7 @@ function districtHomeLinks(){
 function vHome(){
   const c=S.club,up=upcomingEvents(),n=up[0];
   const ns=S.posts.filter(p=>p.board==='notice'||p.board==='family').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at.localeCompare(a.at)).slice(0,3);
-  return '<main>'+homeCover(c,n)+(c.showShortcuts!==false?homeShortcuts():'')+
+  return '<main>'+homeCover(c,n)+installCallout()+(c.showShortcuts!==false?homeShortcuts():'')+
   (c.intro?'<p class="muted club-intro">'+esc(c.intro)+'</p>':'')+
   (c.founded||c.sponsor?'<p class="muted club-facts">'+
     [c.founded?'창립 '+esc(c.founded.replaceAll('-','. ')):'',c.sponsor?'스폰서 클럽 '+esc(c.sponsor):''].filter(Boolean).join(' · ')+'</p>':'')+
@@ -719,7 +805,7 @@ function vMore(){
   const me=ME();
   return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()||ACC&&accountGrade(ACC)==='staff'?'<span class="adm">'+(isAdmin()?'관리자':'운영진')+'</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
   '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a><a href="#district">'+ic('book')+'<span>354-C지구 자료</span></a></div>'+
-  '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
+  '<h2>앱</h2><div class="box menu">'+(canOfferInstall()?'<a href="#install" data-install>'+ic('down')+'<span>폰에 설치하기</span></a>':'')+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
   '<p class="note">'+esc(S.club.name)+(DEMO?' · 체험 모드: 이 기기에만 저장돼요.':' · 회원 전용 · 모든 기기에서 함께 보여요.')+'</p></main>';
 }
 
@@ -750,7 +836,18 @@ function vOrg(){
   '<p class="muted">직책은 회원수첩에서 회원을 누른 뒤 "정보 수정"에서 바꿀 수 있어요.</p></main>';
 }
 function vPresidents(){return header('역대 회장','more')+'<main>'+(S.presidents.map(p=>'<div class="greet"><b>제'+esc(p.cohort)+'대 회장 '+esc(p.name)+'</b> <span class="muted">'+esc(p.term)+'</span>'+(p.greeting?'<p>'+esc(p.greeting)+'</p>':'')+(can('records')?'<div><button class="btn sm ghost" data-pdel="'+p.id+'" style="margin-top:8px">삭제</button></div>':'')+'</div>').join('')||'<div class="empty">등록된 회장이 없어요.</div>')+'</main>'+(can('records')?'<button class="fab" id="fab" aria-label="회장 추가">'+ic('plus')+'</button>':'')}
-function vInstall(){return header('폰에 설치하기','more')+'<main><div class="greet"><b>아이폰</b><p>Safari로 이 주소를 열고 아래 공유 버튼 → "홈 화면에 추가"를 누르세요.</p></div><div class="greet"><b>안드로이드</b><p>Chrome으로 열고 오른쪽 위 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.</p></div>'+(window.__inst?'<button class="btn full" id="installBtn">지금 설치하기</button>':'')+'</main>'}
+function vInstall(){
+  const identity='<div class="install-identity"><img src="apple-touch-icon.png?v=dabo" alt="라이온스 엠블럼"><strong>다보 라이온스</strong></div>';
+  const installed=canOfferInstall()?'':'<p role="status">'+
+    (standaloneMode.matches||navigator.standalone===true?'다보 라이온스 앱으로 열려 있어요.':'홈 화면에서 다보 라이온스를 열 수 있어요.')+'</p>';
+  return header('폰에 설치',S?'more':'home')+'<main>'+identity+installed+
+    (canOfferInstall()?(installPrompt?'<button class="btn full" type="button" data-install>다보 라이온스 설치</button>':'')+
+    '<section class="greet"><h2>아이폰</h2><ol class="install-steps"><li>Safari에서 회원 앱을 여세요.</li>'+
+    '<li>공유 버튼을 누르고 <b>홈 화면에 추가</b>를 선택하세요.</li>'+
+    '<li><b>웹 앱으로 열기</b> 옵션이 보이면 켠 뒤 <b>추가</b>를 누르세요.</li></ol></section>'+
+    '<section class="greet"><h2>안드로이드</h2><ol class="install-steps"><li>Chrome에서 회원 앱을 여세요.</li>'+
+    '<li><b>폰에 설치</b>를 누르거나 Chrome 메뉴(⋮)에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 선택하세요.</li></ol></section>':'')+'</main>';
+}
 function vSettings(id){
   const c=S.club;
   if(!isAdmin())return header('관리자 설정','more')+'<main><div class="empty">관리자만 볼 수 있어요.</div></main>';
@@ -817,10 +914,53 @@ function districtFacts(facts){
   return '<dl class="district-facts">'+facts.map(([label,value])=>
     '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';
 }
+const districtImageUrl=path=>path.startsWith('/')?DISTRICT_ORIGIN+path:path;
+function districtPhoto(path,alt,kind='photo'){
+  return '<figure class="district-media '+kind+'"><button type="button" class="district-media-open" aria-label="'+esc(alt)+' 이미지 크게 보기">'+
+    '<img src="'+esc(districtImageUrl(path))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>'+
+    '<span class="muted district-image-missing" hidden>이미지를 불러오지 못했어요.</span></figure>';
+}
+function districtPortraits(){
+  return '<div class="district-visual-grid">'+DISTRICT_OFFICER_PHOTOS.map(([role,name,path])=>
+    '<article class="box district-visual-card">'+districtPhoto(path.startsWith('/')?path:'/images/sub/branch/executive/'+path,name,'portrait')+
+    '<span class="muted">'+esc(role)+'</span><b>'+esc(name)+'</b></article>').join('')+'</div>';
+}
+function districtMagazine(issues){
+  return '<div class="district-visual-grid">'+issues.map(([issue,date],index)=>
+    '<article class="box district-visual-card">'+districtPhoto('/module/thumb.php?part=lionpress&path=bbs&img='+DISTRICT_MAGAZINE_IMAGES[index],issue+' 표지','document')+
+    '<b>'+esc(issue)+'</b><span class="muted">'+esc(date)+'</span></article>').join('')+'</div>';
+}
+function bindDistrictPhotos(){
+  const photos=$$('.district-media-open');
+  if(!photos.length)return;
+  app.insertAdjacentHTML('beforeend','<dialog class="district-lightbox" aria-labelledby="district-image-caption">'+
+    '<form method="dialog"><button class="btn sm ghost">닫기</button></form><img alt="" referrerpolicy="no-referrer"><p id="district-image-caption"></p></dialog>');
+  const dialog=$('.district-lightbox'),expanded=dialog.querySelector('img'),caption=$('#district-image-caption');
+  photos.forEach(button=>{
+    const img=button.querySelector('img');
+    const onError=()=>{
+      button.hidden=true;
+      button.nextElementSibling.hidden=false;
+    };
+    img.addEventListener('error',onError,{once:true});
+    if(img.complete&&!img.naturalWidth)onError();
+    button.onclick=()=>{
+      expanded.src=img.currentSrc||img.src;
+      expanded.alt=img.alt;
+      caption.textContent=img.alt+' · 354-C지구';
+      dialog.showModal();
+    };
+  });
+}
 function districtEntries(entries){
-  return '<div class="box district-entries">'+entries.map(([title,date,path,summary])=>
-    '<details><summary><b>'+esc(title)+'</b><time datetime="'+esc(date)+'">'+esc(date)+'</time></summary>'+
-    '<p>'+esc(summary)+'</p><p>'+sourceLink(path.startsWith('/')?DISTRICT_ORIGIN+path:path,'공식 원문 열기')+'</p></details>').join('')+'</div>';
+  const cards=entries.map(([title,date,path,summary])=>{
+    const photo=DISTRICT_ENTRY_IMAGES[path.match(/[?&]uid=(\d+)/)?.[1]||''];
+    const kind=path.includes('/community/notice.php')?'document':'photo';
+    return '<article class="district-entry">'+(photo?districtPhoto(photo,title,kind):'')+
+      '<details><summary><b>'+esc(title)+'</b><time datetime="'+esc(date)+'">'+esc(date)+'</time></summary>'+
+      '<p>'+esc(summary)+'</p><p>'+sourceLink(districtImageUrl(path),'공식 원문 열기')+'</p></details></article>';
+  });
+  return '<div class="district-article-grid district-visual-grid">'+cards.join('')+'</div>';
 }
 function districtDownload(item,label='파일 내려받기'){
   return '<a class="btn sm ghost" href="'+esc(item.file)+'" download="'+esc(item.name)+'">'+esc(label)+'</a>';
@@ -846,10 +986,16 @@ function districtCalendar(){
       esc(fmtD(date))+'</time><b>'+esc(title)+'</b></div>').join('')+'</div>'+
     districtDownload(DISTRICT_DOWNLOADS[1],'12월 일정표 받기');
 }
-function districtStory(content){
+function districtStory(content,id){
+  const visual=DISTRICT_PAGE_PHOTOS[id];
+  const facts=id==='magazine'?districtMagazine(content.facts):id==='officers'?districtPortraits():
+    content.facts?'<div class="box">'+districtFacts(content.facts)+'</div>':'';
   return '<p class="district-intro">'+esc(content.intro)+'</p>'+
-    (content.facts?'<div class="box">'+districtFacts(content.facts)+'</div>':'')+
-    (content.sections||[]).map(([title,body])=>'<section class="greet"><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></section>').join('')+
+    (visual?'<div class="district-media-large '+visual[2]+'">'+districtPhoto(...visual)+'</div>':'')+facts+
+    (content.sections||[]).map(([title,body],index)=>'<section class="greet">'+
+      (id==='volunteer'?'<img class="district-photo-icon" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+
+      DISTRICT_ORIGIN+'/images/sub/lions/activities/'+DISTRICT_VOLUNTEER_ICONS[index]+'">':'')+
+      '<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></section>').join('')+
     (content.entries?districtEntries(content.entries):'');
 }
 function districtPage(id){
@@ -862,7 +1008,7 @@ function districtPage(id){
     notices:()=>'<p class="muted">354-C지구에서 공개한 최신 공지입니다.</p>'+districtEntries(DISTRICT_NOTICES.map(item=>
       [item.title,item.date,item.url,item.summary])),
   };
-  const content=Object.hasOwn(special,id)?special[id]():districtStory(DISTRICT_STORIES[id]);
+  const content=Object.hasOwn(special,id)?special[id]():districtStory(DISTRICT_STORIES[id],id);
   const downloads={
     ethics:{file:'district/lions-ethics.pdf',name:'라이온스_윤리강령.pdf'},
     forms:DISTRICT_DOWNLOADS[0],
@@ -988,7 +1134,13 @@ function bindDesign(form){
 }
 
 function render(){
-  if(!S){applyBrand(emptyClub(GATE.club||DABO.name));document.getElementById('tabbar').innerHTML='';app.innerHTML=vGate();bindGate();return}
+  if(!S){
+    applyBrand(emptyClub(GATE.club||DABO.name));
+    document.getElementById('tabbar').innerHTML='';
+    if(location.hash==='#install'){app.innerHTML=vInstall();bindInstallButtons()}
+    else{app.innerHTML=vGate();bindGate();bindInstallButtons()}
+    return;
+  }
   applyBrand(S.club);
   const h=location.hash.slice(1)||'home',i=h.indexOf('-'),p=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
@@ -1007,7 +1159,12 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 function liveSearch(sel,key){const q=$(sel);if(!q)return;q.oninput=()=>{ui[key]=q.value;const pos=q.selectionStart;render();const n=$(sel);n.focus();n.setSelectionRange(pos,pos)}}
 function twice(btn,msg,fn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent=msg;return}fn()}
 
+function bindInstallButtons(){
+  $$('[data-install]').forEach(button=>button.onclick=e=>{e.preventDefault();requestInstall()});
+}
 function bind(p,id){
+  bindInstallButtons();
+  if(p==='district'||p==='settings'&&id==='sources')bindDistrictPhotos();
   if(p==='district'&&id==='clubs'){
     $('#district-club-search').oninput=e=>{
       $('#district-club-list').innerHTML=districtClubRows(e.target.value);
@@ -1071,7 +1228,6 @@ function bind(p,id){
     $$('[data-pdel]').forEach(b=>b.onclick=()=>twice(b,'한 번 더',()=>{S.presidents=S.presidents.filter(x=>x.id!==b.dataset.pdel);save();render()}));
     on('#fab',()=>sheet('역대 회장 추가','<div class="two"><label class="f">대수<input name="cohort" id="pr-c" type="number" min="1" required></label><label class="f">임기<input name="term" id="pr-t" placeholder="예: 2025~2026"></label></div><label class="f">이름<input name="name" id="pr-n" required></label><label class="f">인사말<textarea name="greeting" id="pr-g"></textarea></label>',fd=>{S.presidents.push({id:uid(),cohort:+fd.cohort,name:fd.name,term:fd.term,greeting:fd.greeting});S.presidents.sort((a,b)=>b.cohort-a.cohort)},'추가'));
   }
-  if(p==='install')on('#installBtn',async()=>{window.__inst.prompt();await window.__inst.userChoice;window.__inst=null;render()});
   if(p==='settings'&&isAdmin()){
     if(id==='basic')bindBasic($('#club-basic'));
     if(id==='design')bindDesign($('#club-design'));
@@ -1088,7 +1244,7 @@ function vGate(){
   const box=(t,b)=>'<main><section class="cover">'+brandHeading(club,'h1')+'</section>'+
     '<div class="greet" style="margin-top:16px"><b>'+t+'</b>'+b+'</div></main>';
   if(g.st==='loading')return box('불러오는 중…','<p class="muted">잠시만 기다려 주세요.</p>');
-  if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. 구글 계정으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p><button class="btn full" id="gLogin">구글로 로그인</button>');
+  if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. 구글 계정으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p><button class="btn full" id="gLogin">구글로 로그인</button>'+installCallout());
   if(g.st==='setup')return box('처음 설정','<p>'+esc(ACC.email)+' 계정이 첫 관리자가 됩니다. 클럽 이름을 확인해 주세요.</p>'+
     '<form id="setup-club"><label class="f">클럽 이름<input name="name" required maxlength="60" value="다보 라이온스"></label>'+
     '<button class="btn full" type="submit" value="empty">빈 명부로 시작</button>'+
@@ -1321,7 +1477,16 @@ async function start(){
   });
 }
 addEventListener('hashchange',()=>{scrollTo(0,0);render()});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e});
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  installPrompt=e;
+  if(location.hash==='#install')render();
+});
+addEventListener('appinstalled',()=>{
+  installedThisVisit=true;
+  installPrompt=null;
+  soft();
+});
 start();
 if(DEMO)addEventListener('storage',e=>{
   if(e.key!==KEY||!e.newValue)return;
