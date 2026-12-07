@@ -221,6 +221,12 @@ const DISTRICT_NOTICES=[
     url:'https://www.lions354c.com/community/notice.php?type=view&uid=33249',
     summary:'354-C지구 총재의 11월 소식입니다. 뉴스레터 전체 내용은 원문에서 확인할 수 있어요.'},
 ];
+const DISTRICT_DOWNLOADS=[
+  {title:'월례회 식순 및 시나리오',note:'2026. 11. 30. 공개 · 편집용 한글 양식',file:'district/monthly-meeting-template.hwp',
+    name:'354-C지구_월례회_식순_및_시나리오.hwp',url:'https://www.lions354c.com/data/data1.php?type=view&uid=33259'},
+  {title:'2026년 12월 지구 일정표',note:'12월 7일 내려받은 엑셀 원본',file:'district/2026-12-schedule.xlsx',
+    name:'354-C지구_2026년_12월_일정표.xlsx',url:'https://lions354c.com/community/calendar.php'},
+];
 const sourceLink=(url,label='원문 보기')=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
 const emptyClub=name=>({name,short:'',sub:'',founded:'',sponsor:'',intro:'',fee:null,logo:'',color:BASE_COLOR,cohortLabel:'기'});
 const colorOf=club=>/^#[0-9a-f]{6}$/i.test(club.color)?club.color:BASE_COLOR;
@@ -473,7 +479,7 @@ function vPost(p){
 function vMore(){
   const me=ME();
   return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()||ACC&&accountGrade(ACC)==='staff'?'<span class="adm">'+(isAdmin()?'관리자':'운영진')+'</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
-  '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a></div>'+
+  '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a><a href="#district">'+ic('book')+'<span>354-C지구 자료</span></a></div>'+
   '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
   '<p class="note">'+esc(S.club.name)+(DEMO?' · 체험 모드: 이 기기에만 저장돼요.':' · 회원 전용 · 모든 기기에서 함께 보여요.')+'</p></main>';
 }
@@ -534,7 +540,7 @@ function vSettings(id){
       '<h2>홈 미리보기</h2><div class="design-preview" id="design-preview"></div>'+
       '<button class="btn full" type="submit">화면 디자인 저장</button></form></main>';
   }
-  if(id==='sources')return vDistrictSources();
+  if(id==='sources')return vDistrictSources(true);
   if(id==='data'&&!Object.keys(PERMISSIONS).every(key=>can(key)))return header('데이터·백업','settings')+
     '<main><div class="empty">전체 데이터 관리 권한이 필요해요.</div></main>';
   if(id==='data')return header('데이터·백업','settings')+'<main><div class="btns"><button class="btn sm ghost" id="export">백업 파일 받기</button><label class="btn sm ghost">백업 불러오기<input type="file" id="import" accept=".json" hidden></label></div>'+
@@ -546,16 +552,25 @@ function vSettings(id){
     '<a href="#settings-sources">'+ic('book')+'<span>354-C지구 자료</span>'+ic('chev')+'</a>'+
     '<a href="#settings-data">'+ic('down')+'<span>데이터·백업</span>'+ic('chev')+'</a></div></main>';
 }
-function vDistrictSources(){
-  return header('354-C지구 자료','settings')+'<main>'+
+function vDistrictSources(fromSettings=false){
+  const edit=fromSettings&&isAdmin();
+  return header('354-C지구 자료',edit?'settings':'more')+'<main>'+
     '<h2>다보 클럽 기본정보</h2><div class="greet"><b>354-C지구</b><p>1984년 4월 13일 창립 · 스폰서 클럽 동보</p>'+
-    '<p>'+sourceLink(DABO.source,'클럽 소개 원문')+'</p><div class="source-actions"><a class="btn sm ghost" href="#settings-basic">클럽 기본정보 열기</a></div></div>'+
+    '<p>'+sourceLink(DABO.source,'클럽 소개 원문')+'</p>'+
+    (edit?'<div class="source-actions"><a class="btn sm ghost" href="#settings-basic">클럽 기본정보 열기</a></div>':'')+'</div>'+
     '<h2>354-C지구 로고</h2><div class="greet"><img class="source-logo" src="'+DISTRICT_LOGO+'" alt="국제라이온스협회 354-C지구 로고">'+
-    '<p>'+sourceLink('https://lions354c.com/images/logo.png','로고 원본')+'</p><div class="source-actions"><a class="btn sm ghost" href="#settings-design">화면 디자인 열기</a></div></div>'+
+    '<p>'+sourceLink('https://lions354c.com/images/logo.png','로고 원본')+'</p>'+
+    (edit?'<div class="source-actions"><a class="btn sm ghost" href="#settings-design">화면 디자인 열기</a></div>':'')+'</div>'+
+    '<h2>내려받기</h2>'+DISTRICT_DOWNLOADS.map(item=>'<div class="greet"><b>'+esc(item.title)+'</b><p class="muted">'+esc(item.note)+'</p>'+
+      '<div class="source-actions btns"><a class="btn sm ghost" href="'+esc(item.file)+'" download="'+esc(item.name)+'">파일 내려받기</a>'+
+      sourceLink(item.url,item.file.endsWith('.xlsx')?'최신 일정 보기':'원문 보기')+'</div></div>').join('')+
     '<h2>최근 지구 공지</h2>'+DISTRICT_NOTICES.map(item=>'<div class="greet"><b>'+esc(item.title)+'</b><p class="muted">'+esc(item.date)+'</p>'+
       '<p>'+esc(item.summary)+'</p><p>'+sourceLink(item.url)+'</p>'+
-      (can('posts')?'<div class="source-actions">'+(S.posts.some(post=>post.id===item.id)?'<a class="btn sm ghost" href="#p-'+item.id+'">등록한 공지 보기</a>':
-      '<button type="button" class="btn sm ghost" data-district-notice="'+item.id+'">공지 작성</button>')+'</div>':'')+'</div>').join('')+'</main>';
+      (edit&&can('posts')?'<div class="source-actions">'+(S.posts.some(post=>post.id===item.id)?'<a class="btn sm ghost" href="#p-'+item.id+'">등록한 공지 보기</a>':
+      '<button type="button" class="btn sm ghost" data-district-notice="'+item.id+'">공지 작성</button>')+'</div>':'')+'</div>').join('')+
+    '<h2>공식 사이트</h2><div class="box menu">'+sourceLink('https://lions354c.com/community/calendar.php','지구 행사 일정')+
+    sourceLink('https://www.lions354c.com/data/data1.php','클럽 자료실')+
+    sourceLink('https://lions354c.com/community/lionpress.php','라이온지')+'</div></main>';
 }
 function bindDistrictSources(){
   $$('[data-district-notice]').forEach(button=>button.onclick=()=>{
@@ -671,7 +686,7 @@ function render(){
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
   document.getElementById('tabbar').innerHTML=[['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>'<a href="#'+k+'" class="'+(tab===k?'on':'')+'">'+ic(c)+l+'</a>').join('');
   if(p==='board')ui.board=id||'all';
-  const V={approve:vApprove,home:vHome,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
+  const V={approve:vApprove,home:vHome,district:vDistrictSources,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
   app.innerHTML=p==='m'?vMember(M(id)):p==='p'?vPost(S.posts.find(x=>x.id===id)):(V[p]||vHome)(id);
   if(p==='settings'||p==='approve'){
     const title=app.querySelector('.top h1')?.textContent;
@@ -783,7 +798,7 @@ function bindGate(){
     const sample=e.submitter?.value==='sample',clubName=name.value.trim();
     const d=sample?seed():{v:2,club:emptyClub(clubName),rules:'',dues:{},members:[],events:[],posts:[],ledger:[],presidents:[]};
     if(sample)Object.assign(d.club,{name:clubName,short:''});
-    if(clubName===DABO.name)Object.assign(d.club,{sub:DABO.sub,founded:DABO.founded,sponsor:DABO.sponsor});
+    if(clubName===DABO.name)Object.assign(d.club,{sub:DABO.sub,founded:DABO.founded,sponsor:DABO.sponsor,logo:DISTRICT_LOGO});
     let me=sample?d.members.find(m=>m.id===d.me):null;
     if(!me){me={id:uid(),name:ACC.name||'관리자',cohort:0,role:'회원',company:'',title:'',phone:'',email:ACC.email,joined:today};d.members.push(me)}
     else me.email=ACC.email;
