@@ -271,6 +271,8 @@ label.f textarea{min-height:100px;resize:vertical}
 .org .nd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:96px;background:var(--bg);text-decoration:none;color:inherit}
 .org .nd b{display:block;font-size:15px}
 .org .nd span{font-size:12px;color:var(--sub)}
+.org .nd img{display:block;width:58px;height:58px;object-fit:cover;border-radius:50%;margin:0 auto 5px}
+.org .nd span{display:block}
 .org .nd.hd{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
 .org .nd.hd span{color:inherit;opacity:.85}
 .org .ln{width:2px;height:16px;background:var(--line)}
@@ -748,12 +750,13 @@ function officeEntry(fd,value,label){
 function recordInTimeline(timeline,entry){
   return {...timeline,changes:[...(timeline.changes||[]),entry]};
 }
-function officeDateFields(prefix=''){
-  return '<div class="two"><label class="f">시작일<input name="'+prefix+'from" type="date" required value="'+officeToday()+'"></label>'+
-    '<label class="f">종료일<input name="'+prefix+'to" type="date"></label></div>';
+function officeDateFields(allowUndated=false){
+  const start=allowUndated?'':' required value="'+officeToday()+'"';
+  return '<div class="two"><label class="f">시작일<input name="from" type="date"'+start+'></label>'+
+    '<label class="f">종료일<input name="to" type="date"></label></div>';
 }
-function officeRangeIsValid(entry){
-  if(entry.from&&(!entry.to||entry.to>=entry.from))return true;
+function officeRangeIsValid(entry,allowUndated=false){
+  if((entry.from||allowUndated)&&(!entry.to||!entry.from||entry.to>=entry.from))return true;
   toast('시작일과 종료일을 확인해 주세요.');
   return false;
 }
@@ -773,7 +776,8 @@ function officeAuditView(changes){
   return '<details class="office-audit"><summary>변경 기록 '+changes.length+'건</summary><ul class="office-periods">'+
     [...changes].reverse().map(entry=>{
       const description=entry.kind==='official-term'?entry.officialTerm+' 회기 확인':officeRange(entry);
-      return '<li><b>'+esc(entry.label||(entry.value?'직책 지정':'해제'))+'</b><span class="muted">'+
+      const label=entry.label||(entry.value?'직책 지정':'해제');
+      return '<li><b>'+esc(entry.previousRole?entry.previousRole+' → '+label:label)+'</b><span class="muted">'+
         esc(description+' · '+logDate.format(new Date(entry.changedAt))+' · '+entry.changedBy)+'</span></li>';
     }).join('')+'</ul></details>';
 }
@@ -834,10 +838,16 @@ function bindClubOffice(member){
     if(!can('members'))return;
     const roles=Object.fromEntries(ROLES.map(role=>[role,role]));
     sheet('클럽 직책·임기','<label class="f">클럽 직책<select name="value">'+selectOptions(roles,clubRole(member))+'</select></label>'+
-      officeDateFields(),async (fd,form)=>{
+      '<p class="muted">확인되지 않은 날짜는 비워 둘 수 있어요.</p>'+officeDateFields(true),async (fd,form)=>{
       const submit=form.querySelector('[type=submit]');
+      const previous=activeOffice(clubTimeline(member));
       const entry=officeEntry(fd,fd.value==='회원'?'':fd.value,fd.value==='회원'?'클럽 직책 해제':fd.value);
-      if(submit.disabled||!officeRangeIsValid(entry))return false;
+      if(submit.disabled||!officeRangeIsValid(entry,true))return false;
+      if(!entry.from&&previous?.from){
+        toast('이미 시작일이 기록된 직책은 변경 시작일을 입력해 주세요.');
+        return false;
+      }
+      if(previous?.value&&previous.value!==entry.value)entry.previousRole=previous.value;
       submit.disabled=true;
       try{
         if(!await saveClubOffice(member.id,entry))return false;
@@ -947,7 +957,7 @@ function memForm(m){const newMember=!m;m=m||{};
   '<label class="f">연락처<input name="phone" id="mf-phone" type="tel" value="'+esc(m.phone||'')+'"></label><label class="f">이메일<input name="email" id="mf-email" type="email" value="'+esc(m.email||'')+'"></label>'+
   (can('members')?'<label class="f">입회일<input name="joined" type="date" value="'+esc(m.joined)+'"></label>':'')+
   (newMember&&can('members')?'<label class="f">클럽 직책<select name="role">'+ROLES.map(role=>'<option>'+esc(role)+'</option>').join('')+'</select></label>'+
-    '<fieldset class="office-date-inputs" hidden disabled>'+officeDateFields()+'</fieldset>':'');
+    '<fieldset class="office-date-inputs" hidden disabled>'+officeDateFields(true)+'</fieldset>':'');
 }
 async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.cohort!==undefined)m.cohort=+fd.cohort||0;if(fd.joined!==undefined)m.joined=fd.joined;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
 
@@ -1027,7 +1037,8 @@ function districtOfficeRow(office,editable=false){
 }
 function vOrg(){
   const by=r=>S.members.filter(m=>clubRole(m)===r);
-  const nd=(m,top)=>'<a class="nd'+(top?' hd':'')+'" href="#m-'+esc(m.id)+'"><span>'+esc(clubRole(m))+'</span><b>'+esc(m.name)+'</b></a>';
+  const nd=(m,top)=>'<a class="nd'+(top?' hd':'')+'" href="#m-'+esc(m.id)+'">'+
+    (m.photo?'<img src="'+esc(m.photo)+'" alt="">':'')+'<span>'+esc(clubRole(m))+'</span><b>'+esc(m.name)+'</b></a>';
   const head=by('회장')[0],mid=OFFICERS.flatMap(by),low=['이사','라이온테이머','테일트위스터'].flatMap(by),adv=by('고문');
   return header('조직도·임원','more')+'<main><h2>다보 클럽 조직도</h2><div class="org">'+
   (head?nd(head,true):'<div class="empty">회장을 지정해 주세요</div>')+
@@ -1435,7 +1446,7 @@ function bind(p,id){
     on('#addMem',()=>{
       const modal=sheet('회원 등록',memForm(),async fd=>{
         const entry=fd.role&&fd.role!=='회원'?officeEntry(fd,fd.role,fd.role):null;
-        if(entry&&!officeRangeIsValid(entry))return false;
+        if(entry&&!officeRangeIsValid(entry,true))return false;
         const member=await readMemForm(fd,{id:uid(),role:'회원'});
         if(entry)member.clubOffice=recordInTimeline(clubTimeline(member),entry);
         S.members.push(member);
