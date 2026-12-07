@@ -113,6 +113,11 @@ h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:no
 .district-source a{flex:none}
 .district-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .district-visual-card{display:grid;align-content:start;gap:3px;padding:8px;margin:0}
+.office-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.district-office-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.district-office-row:last-child{border-bottom:0}
+.district-office-row b,.district-office-row .muted{display:block}
+.district-office-row .btn{flex:none}
 .district-media{margin:0 0 12px}
 .district-media-open{width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;display:block}
 .district-media-open[hidden],.district-image-missing[hidden]{display:none}
@@ -344,19 +349,24 @@ const DISTRICT_PAGE_PHOTOS={
   about:['/images/ceo2.png','제45대 총재 박순','portrait'],
   location:['/images/sub/branch/location/location.png','라이온스회관 위치 안내 지도','document'],
 };
+const DABO_DISTRICT_OFFICES=[
+  {id:'2026-2027-secretary-general',role:'지구 사무총장',name:'김종부',page:'officers'},
+  {id:'2026-2027-region-3-deputy',role:'3지역 부총재',name:'강현구',page:'regions'},
+  {id:'2026-2027-region-3-zone-1-chair',role:'3지역 1지대 위원장',name:'전용철',page:'regions'},
+];
 const DISTRICT_OFFICER_PHOTOS=[
-  ['총재','박순','/images/ceo2.png'],
-  ['직전총재','김남형','past-governor.jpg'],
-  ['제1부총재','신현진','vice-governor-1.jpg'],
-  ['제2부총재','신상기','vice-governor-2.jpg'],
-  ['사무총장','김종부 (다보)','secretary-general.jpg'],
-  ['사무부총장','김재중','secretary-deputy.jpg'],
-  ['의전부총장','김진','protocol-deputy.png'],
-  ['재무총장','이원선','treasurer-general.jpg'],
-  ['재무부총장','이기철','treasurer-deputy.jpg'],
-  ['감사','이명열','auditor-3.jpg'],
-  ['감사','오형락','auditor-1.jpg'],
-  ['감사','손준용','auditor-2.jpg'],
+  ['총재','박순','국일','/images/ceo2.png'],
+  ['직전총재','김남형','세종로','past-governor.jpg'],
+  ['제1부총재','신현진','흥인','vice-governor-1.jpg'],
+  ['제2부총재','신상기','늘사랑','vice-governor-2.jpg'],
+  ['사무총장','김종부','다보','secretary-general.jpg'],
+  ['사무부총장','김재중','은평','secretary-deputy.jpg'],
+  ['의전부총장','김진','고담','protocol-deputy.png'],
+  ['재무총장','이원선','국일','treasurer-general.jpg'],
+  ['재무부총장','이기철','광일','treasurer-deputy.jpg'],
+  ['감사','이명열','금화','auditor-3.jpg'],
+  ['감사','오형락','흥인','auditor-1.jpg'],
+  ['감사','손준용','파고다','auditor-2.jpg'],
 ];
 const DISTRICT_MAGAZINE_IMAGES=['P261204093925.png','P261102175754.png','P261102175657.png'];
 const DISTRICT_VOLUNTEER_ICONS=['focus_01_sight.png','focus_02_education.png','focus_03_environment.png','focus_04_health.png'];
@@ -612,6 +622,14 @@ function sync(){
 }
 const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요');return false}}return sync()};
 const M=(id)=>S.members.find(m=>m.id===id);
+const officeMember=office=>M(S.club.districtOfficeLinks?.[office.id]);
+const memberOffices=memberId=>DABO_DISTRICT_OFFICES.filter(office=>S.club.districtOfficeLinks?.[office.id]===memberId);
+const officeNameKey=name=>name.normalize('NFKC').replace(/\s/g,'');
+const officeCandidates=office=>S.members.filter(member=>officeNameKey(member.name)===officeNameKey(office.name));
+const officeProfile=(office,label='회원 프로필')=>{
+  const member=officeMember(office);
+  return member?'<a href="#m-'+esc(member.id)+'">'+esc(label)+'</a>':'';
+};
 const ME=()=>M(S.me)||{name:(ACC&&ACC.name)||'나',id:S.me};
 const isAdmin=()=>S.admin;
 const GRADES={member:'회원',staff:'운영진',admin:'관리자'};
@@ -707,7 +725,8 @@ function evRow(e){
   (!past?'<div class="rsvp" data-e="'+e.id+'"><button type="button" data-v="yes" class="'+(my==='yes'?'yes':'')+'">참석</button><button type="button" data-v="no" class="'+(my==='no'?'no':'')+'">불참</button></div>':'<span></span>')+'</div>';
 }
 const roleTag=(r)=>r==='회원'?'':'<span class="role'+(r==='고문'?' p':r==='회장'?'':' s')+'">'+esc(r)+'</span>';
-const memRow=(m)=>'<a class="row" href="#m-'+m.id+'"><span class="av">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><div class="n"><b>'+esc(m.name)+'</b>'+roleTag(m.role)+(m.id===S.me?' <span class="muted">(나)</span>':'')+'<div>'+(m.cohort?m.cohort+'기 · ':'')+esc([m.company,m.title].filter(Boolean).join(' '))+'</div></div></a>';
+const memRow=(m)=>'<a class="row" href="#m-'+m.id+'"><span class="av">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><div class="n"><b>'+esc(m.name)+'</b>'+roleTag(m.role)+(m.id===S.me?' <span class="muted">(나)</span>':'')+'<div>'+(m.cohort?m.cohort+'기 · ':'') +esc([m.company,m.title].filter(Boolean).join(' '))+'</div>'+
+  memberOffices(m.id).map(office=>'<span class="role p">'+esc(office.role)+'</span>').join('')+'</div></a>';
 const postRow=(p)=>'<a class="post" href="#p-'+p.id+'"><span class="tag'+(p.board==='family'?' fam':'')+'">'+BOARDS[p.board]+(p.cohort?' · '+p.cohort+'기':'')+'</span>'+(p.pin?'<span class="tag">고정</span>':'')+'<b>'+esc(p.title)+'</b><p>'+esc(p.body)+'</p><span class="m">'+esc(p.author)+' · '+ago(p.at)+(p.comments.length?' · 댓글 '+p.comments.length:'')+'</span></a>';
 
 const upcomingEvents=()=>S.events.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
@@ -749,7 +768,11 @@ function vHome(){
 
 function vMembers(){
   const q=ui.q.trim(),cs=cohorts();
-  let list=S.members.filter(m=>(ui.coh==='all'||(ui.coh==='off'?m.role!=='회원':m.cohort===+ui.coh))&&(!q||(m.name+m.company+m.title+m.phone+m.role).includes(q)));
+  let list=S.members.filter(m=>{
+    const offices=memberOffices(m.id);
+    const matches=ui.coh==='all'||(ui.coh==='off'?m.role!=='회원':ui.coh==='district'?offices.length>0:m.cohort===+ui.coh);
+    return matches&&(!q||[m.name,m.company,m.title,m.phone,m.role,...offices.map(office=>office.role)].join(' ').includes(q));
+  });
   const ord=(r)=>ROLES.indexOf(r);
   if(ui.coh==='off')list.sort((a,b)=>ord(a.role)-ord(b.role)||b.cohort-a.cohort);
   else list.sort((a,b)=>(b.cohort-a.cohort)||ord(a.role)-ord(b.role)||a.name.localeCompare(b.name,'ko'));
@@ -758,16 +781,18 @@ function vMembers(){
   else body=list.length?'<div class="box">'+list.map(memRow).join('')+'</div>':'<div class="empty">찾는 회원이 없어요.</div>';
   return header('회원수첩',null,'<button class="ib" id="print" aria-label="명부 인쇄" title="명부 인쇄·PDF">'+ic('print')+'</button>')+'<main>'+
   '<input class="search" id="q" type="search" placeholder="이름, 회사, 직책, 연락처로 검색" value="'+esc(ui.q)+'">'+
-  '<div class="chips">'+[['all','전체'],['off','임원'],...cs.map(c=>[String(c),c+'기'])].map(([k,l])=>'<button data-coh="'+k+'" class="'+(String(ui.coh)===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="chips">'+[['all','전체'],['off','클럽 임원'],['district','지구 직책'],...cs.map(c=>[String(c),c+'기'])].map(([k,l])=>'<button data-coh="'+k+'" class="'+(String(ui.coh)===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
   (can('members')?'<div class="btns noprint"><button class="btn sm ghost" id="addMem">회원 등록</button><button class="btn sm ghost" id="bulk">엑셀로 일괄 등록</button></div>':'')+
   '<p class="muted" style="margin:0 0 4px">'+list.length+'명</p>'+body+'</main>';
 }
 
 function vMember(m){
   if(!m)return header('회원','members')+'<main><div class="empty">회원을 찾을 수 없어요.</div></main>';
-  const canEdit=can('members')||m.id===S.me;
+  const canEdit=can('members')||m.id===S.me,offices=memberOffices(m.id);
   return header(m.name,'members')+'<main><div class="prof"><span class="av big" style="margin:auto">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><h1>'+esc(m.name)+'</h1><div>'+(m.cohort?m.cohort+'기 ':'')+roleTag(m.role)+'</div></div>'+
   '<div class="box"><div class="kv"><span>회사</span><b>'+esc(m.company||'-')+'</b><span>직함</span><div>'+esc(m.title||'-')+'</div><span>연락처</span><div>'+(m.phone?'<a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+'</a>':'-')+'</div><span>이메일</span><div>'+(m.email?esc(m.email):'-')+'</div><span>입회</span><div>'+fmtD(m.joined)+'</div></div></div>'+
+  (offices.length?'<h2>354-C지구 직책</h2><div class="box menu">'+offices.map(office=>
+    '<a href="#district-'+office.page+'"><span>'+esc(office.role)+'</span>'+ic('chev')+'</a>').join('')+'</div>':'')+
   (canEdit?'<button class="btn full ghost" id="editMem">정보 수정</button>':'')+(can('members')&&m.id!==S.me?'<button class="btn full warn" id="delMem" style="margin-top:10px">회원 삭제</button>':'')+'</main>';
 }
 function memForm(m){m=m||{};const cs=cohorts();
@@ -840,13 +865,60 @@ function vMoney(){
 }
 
 function vRules(){return header('회칙','more')+'<main><div class="greet"><p style="margin:0">'+esc(S.rules||'등록된 회칙이 없어요.')+'</p></div>'+(can('records')?'<button class="btn full ghost" id="editRules">회칙 수정</button>':'')+'</main>'}
+function districtOfficeRow(office,editable=false){
+  const member=officeMember(office);
+  return '<div class="district-office-row"><div><b>'+esc(office.role)+'</b><span class="muted">'+
+    (member?officeProfile(office,member.name):esc(office.name))+
+    (editable&&!member?' · '+(officeCandidates(office).length?'연결 전':'회원수첩에 없음'):'')+'</span></div>'+
+    (editable&&isAdmin()&&(member||officeCandidates(office).length)?
+      '<button class="btn sm ghost" type="button" data-office="'+office.id+'">'+(member?'연결 수정':'회원 연결')+'</button>':'')+'</div>';
+}
 function vOrg(){
-  const by=(r)=>S.members.filter(m=>m.role===r);
-  const nd=(m,top)=>'<a class="nd'+(top?' hd':'')+'" href="#m-'+m.id+'"><span>'+esc(m.role)+'</span><b>'+esc(m.name)+'</b></a>';
+  const by=r=>S.members.filter(m=>m.role===r);
+  const nd=(m,top)=>'<a class="nd'+(top?' hd':'')+'" href="#m-'+esc(m.id)+'"><span>'+esc(m.role)+'</span><b>'+esc(m.name)+'</b></a>';
   const head=by('회장')[0],mid=OFFICERS.flatMap(by),low=['이사','라이온테이머','테일트위스터'].flatMap(by),adv=by('고문');
-  return header('조직도·임원','more')+'<main><div class="org">'+(head?nd(head,true):'<div class="empty">회장을 지정해 주세요</div>')+'<div class="ln"></div><div class="lv">'+mid.map(m=>nd(m)).join('')+'</div><div class="ln"></div><div class="lv">'+low.map(m=>nd(m)).join('')+'</div></div>'+
+  return header('조직도·임원','more')+'<main><h2>다보 클럽 조직도</h2><div class="org">'+
+  (head?nd(head,true):'<div class="empty">회장을 지정해 주세요</div>')+'<div class="ln"></div><div class="lv">'+
+  mid.map(m=>nd(m)).join('')+'</div><div class="ln"></div><div class="lv">'+low.map(m=>nd(m)).join('')+'</div></div>'+
   (adv.length?'<h2>고문</h2><div class="box">'+adv.map(memRow).join('')+'</div>':'')+
-  '<p class="muted">직책은 회원수첩에서 회원을 누른 뒤 "정보 수정"에서 바꿀 수 있어요.</p></main>';
+  '<div class="office-links"><a class="btn sm ghost" href="#members" data-member-filter="off">클럽 임원 명단</a></div>'+
+  '<h2>다보 회원의 지구 직책</h2><p class="muted">354-C지구 2026–2027 회기</p>'+
+  '<div class="box">'+DABO_DISTRICT_OFFICES.map(office=>districtOfficeRow(office,true)).join('')+'</div>'+
+  '<div class="office-links"><a class="btn sm ghost" href="#members" data-member-filter="district">회원수첩에서 보기</a>'+
+  '<a class="btn sm ghost" href="#district-officers">지구 조직도</a><a class="btn sm ghost" href="#district-regions">지역·지대 편성표</a></div></main>';
+}
+function bindOrganization(){
+  $$('[data-member-filter]').forEach(link=>link.onclick=()=>{
+    ui.q='';
+    ui.coh=link.dataset.memberFilter;
+  });
+  $$('[data-office]').forEach(button=>button.onclick=()=>{
+    if(!isAdmin())return;
+    const office=DABO_DISTRICT_OFFICES.find(item=>item.id===button.dataset.office);
+    const linked=officeMember(office),candidates=officeCandidates(office);
+    if(linked&&!candidates.includes(linked))candidates.push(linked);
+    const options=Object.fromEntries(candidates.map(member=>[member.id,
+      [member.name,member.cohort?member.cohort+'기':'',member.company].filter(Boolean).join(' · ')]));
+    sheet(office.role+' · '+office.name,'<label class="f">회원수첩 프로필<select name="memberId">'+
+      selectOptions({'':'연결 없음',...options},linked?.id||'')+'</select></label>',async (fd,form)=>{
+      const submit=form.querySelector('[type=submit]');
+      if(submit.disabled||!isAdmin())return false;
+      if(fd.memberId===(officeMember(office)?.id||'')){toast('변경된 연결이 없어요.');return false}
+      if(fd.memberId&&!M(fd.memberId)){toast('해당 회원을 찾을 수 없어요.');return false}
+      submit.disabled=true;
+      try{
+        if(DEMO){
+          if(!await saveClubFields({districtOfficeLinks:{...S.club.districtOfficeLinks,[office.id]:fd.memberId}}))return false;
+        }else{
+          await F.updateDoc(F.doc(db,'meta','club'),{
+            ['club.districtOfficeLinks.'+office.id]:fd.memberId||F.deleteField(),
+          });
+        }
+        toast(fd.memberId?'회원수첩과 연결했어요':'연결을 해제했어요');
+      }catch(e){fail(e);return false}
+      finally{submit.disabled=false}
+    },'연결 저장');
+  });
 }
 function vPresidents(){return header('역대 회장','more')+'<main>'+(S.presidents.map(p=>'<div class="greet"><b>제'+esc(p.cohort)+'대 회장 '+esc(p.name)+'</b> <span class="muted">'+esc(p.term)+'</span>'+(p.greeting?'<p>'+esc(p.greeting)+'</p>':'')+(can('records')?'<div><button class="btn sm ghost" data-pdel="'+p.id+'" style="margin-top:8px">삭제</button></div>':'')+'</div>').join('')||'<div class="empty">등록된 회장이 없어요.</div>')+'</main>'+(can('records')?'<button class="fab" id="fab" aria-label="회장 추가">'+ic('plus')+'</button>':'')}
 function vInstall(){
@@ -934,9 +1006,12 @@ function districtPhoto(path,alt,kind='photo'){
     '<span class="muted district-image-missing" hidden>이미지를 불러오지 못했어요.</span></figure>';
 }
 function districtPortraits(){
-  return '<div class="district-visual-grid">'+DISTRICT_OFFICER_PHOTOS.map(([role,name,path])=>
-    '<article class="box district-visual-card">'+districtPhoto(path.startsWith('/')?path:'/images/sub/branch/executive/'+path,name,'portrait')+
-    '<span class="muted">'+esc(role)+'</span><b>'+esc(name)+'</b></article>').join('')+'</div>';
+  return '<div class="district-visual-grid">'+DISTRICT_OFFICER_PHOTOS.map(([role,name,club,path])=>{
+    const office=DABO_DISTRICT_OFFICES.find(item=>item.page==='officers'&&item.name===name);
+    return '<article class="box district-visual-card">'+districtPhoto(path.startsWith('/')?path:'/images/sub/branch/executive/'+path,name,'portrait')+
+      '<span class="muted">'+esc(role)+' · '+esc(club)+'</span><b>'+esc(name)+'</b>'+
+      (office?officeProfile(office):'')+'</article>';
+  }).join('')+'</div>';
 }
 function districtMagazine(issues){
   return '<div class="district-visual-grid">'+issues.map(([issue,date],index)=>
@@ -991,6 +1066,7 @@ function districtRegions(){
   return '<p class="muted">2026–2027 회기 · 2026년 7월 31일 편성 기준</p>'+
     '<div class="box district-entries">'+DISTRICT_REGIONS.map(([name,zones])=>
       '<details'+(name==='3지역'?' open':'')+'><summary><b>'+esc(name)+'</b></summary>'+
+      (name==='3지역'?DABO_DISTRICT_OFFICES.filter(office=>office.page==='regions').map(office=>districtOfficeRow(office)).join(''):'')+
       districtFacts(zones.map(([zone,clubs])=>[zone||'소속 클럽',clubs.join(' · ')]))+'</details>').join('')+'</div>';
 }
 function districtCalendar(){
@@ -1177,6 +1253,7 @@ function bindInstallButtons(){
 }
 function bind(p,id){
   bindInstallButtons();
+  if(p==='org')bindOrganization();
   if(p==='district'||p==='settings'&&id==='sources')bindDistrictPhotos();
   if(p==='district'&&id==='clubs'){
     $('#district-club-search').oninput=e=>{
