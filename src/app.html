@@ -82,6 +82,24 @@ h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:no
 .district-directory .menu a{padding:9px 0;font-size:14px;color:var(--pri)}
 .district-headline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
 .district-headline:last-child{border-bottom:0}
+.district-entry-link{justify-content:space-between;gap:10px}
+.district-entry-link svg{flex:none;width:17px;height:17px}
+.district-intro{margin-top:0;line-height:1.65}
+.district-entries details{padding:3px 0;border-bottom:1px solid var(--line)}
+.district-entries details:last-child{border-bottom:0}
+.district-entries summary{cursor:pointer;padding:12px 0;min-height:44px}
+.district-entries summary time{display:block;color:var(--sub);font-size:13px;margin:3px 0 0 16px}
+.district-entries details p{font-size:14px;margin:0 0 10px 16px}
+.district-facts{margin:0;padding:4px 0}
+.district-facts div{display:grid;grid-template-columns:minmax(70px,1fr) 2fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.district-facts div:last-child{border-bottom:0}
+.district-facts dt{color:var(--sub);font-size:14px}
+.district-facts dd{margin:0;overflow-wrap:anywhere}
+.district-club{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.district-club:last-child{border-bottom:0}
+.district-club span{text-align:right}
+.district-source{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding:14px 0 0;margin-top:20px}
+.district-source a{flex:none}
 .ev{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ev:last-child{border-bottom:0}
 .day{text-align:center;border-radius:10px;background:var(--soft);padding:6px 0;line-height:1.15}
@@ -252,22 +270,176 @@ const DABO={name:'다보 라이온스',sub:'국제라이온스협회 354-C지구
 const DISTRICT_ORIGIN='https://lions354c.com';
 const DISTRICT_SECTIONS=[
   ['라이온스협회',[
-    ['협회 소개','/lions/introduction.php'],['목적 및 윤리강령','/lions/purpose.php'],
-    ['주요 봉사 활동','/lions/activities.php'],['국제재단(LCIF)','/lions/lcif.php']]],
+    ['intro','협회 소개','/lions/introduction.php'],['ethics','목적 및 윤리강령','/lions/purpose.php'],
+    ['volunteer','주요 봉사 활동','/lions/activities.php'],['lcif','국제재단(LCIF)','/lions/lcif.php']]],
   ['354-C지구',[
-    ['지구 소개','/branch/greeting.php'],['지구 조직도','/branch/executive.php'],
-    ['지역·지대 편성표','/branch/organization.php'],['소속 클럽 소개','/branch/club_list.php'],['오시는 길','/branch/location.php']]],
+    ['about','지구 소개','/branch/greeting.php'],['officers','지구 조직도','/branch/executive.php'],
+    ['regions','지역·지대 편성표','/branch/organization.php'],['clubs','소속 클럽 소개','/branch/club_list.php'],['location','오시는 길','/branch/location.php']]],
   ['라이온 광장',[
-    ['지구 행사 갤러리','/service/event_gallery.php'],['지역 활동','/service/local_news.php'],['클럽 봉사활동','/service/club_news.php']]],
+    ['gallery','지구 행사 갤러리','/service/event_gallery.php'],['regional','지역 활동','/service/local_news.php'],['service','클럽 봉사활동','/service/club_news.php']]],
   ['라이온 소식',[
-    ['지구 공지사항','/community/notice.php'],['지구 행사 일정','/community/calendar.php'],
-    ['라이온지','/community/lionpress.php'],['지구 기부금 사용실적','/community/data3.php']]],
+    ['notices','지구 공지사항','/community/notice.php'],['calendar','지구 행사 일정','/community/calendar.php'],
+    ['magazine','라이온지','/community/lionpress.php'],['disclosure','지구 기부금 사용실적','/community/data3.php']]],
   ['라이온 자료실',[
-    ['지구 자료실','/data/data.php'],['클럽 자료실','/data/data1.php'],['연수 자료실','/data/data2.php']]],
+    ['documents','지구 자료실','/data/data.php'],['forms','클럽 자료실','/data/data1.php'],['training','연수 자료실','/data/data2.php']]],
 ];
+const DISTRICT_PAGES=Object.fromEntries(DISTRICT_SECTIONS.flatMap(([,pages])=>pages.map(([id,label,path])=>[id,{label,path}])));
+const DISTRICT_CHECKED='2026-12-07';
 const DISTRICT_SERVICE=[
-  ['동일클럽 김장 나눔 봉사','2026-12-02','/service/club_news.php?type=view&uid=33263'],
-  ['통일라이온스클럽 11월 봉사활동','2026-12-01','/service/club_news.php?type=view&uid=33260'],
+  ['동일클럽 김장 나눔 봉사','2026-12-02','/service/club_news.php?type=view&uid=33263',
+    '동일클럽은 11월 24일 동대문구 신설동 주민센터에서 김장 김치를 나눴습니다. 김치는 지역의 취약계층 110가구에 전달됐습니다.'],
+  ['통일라이온스클럽 11월 봉사활동','2026-12-01','/service/club_news.php?type=view&uid=33260',
+    '통일라이온스클럽은 11월 28일 서울 양천구 목3동에서 석박지를 담가 지역 이웃 60가구에 전달했습니다.'],
+];
+const DISTRICT_STORIES={
+  intro:{intro:'라이온스는 지역사회 봉사로 출발해 여러 나라의 클럽이 함께 활동하는 국제단체로 성장했습니다.', facts:[
+    ['시작','1917년 미국 시카고'],['창립을 이끈 인물','멜빈 존스'],['공식 모토','We Serve · 우리는 봉사한다']],
+    sections:[['엠블럼','가운데 L은 라이온스를 뜻하며, 양쪽 사자는 과거의 전통과 앞으로의 봉사를 바라보는 모습을 나타냅니다.']]},
+  ethics:{intro:'라이온스는 봉사를 통해 시민의식과 지역의 복지를 높이고, 클럽 사이의 우의와 국제적 이해를 넓히는 것을 목표로 합니다.',
+    sections:[['봉사의 목적','지역사회에 필요한 일을 살피고, 자원봉사자를 격려하며, 여러 클럽이 협력할 수 있는 기회를 만듭니다.'],
+      ['회원 윤리','정직하고 공정한 태도로 일하며, 공동체를 위해 성실히 봉사하고 도움이 필요한 이웃을 돕습니다.']]},
+  volunteer:{intro:'354-C지구가 소개하는 라이온스의 주요 봉사 영역입니다.', sections:[
+      ['시력보존','시력 검진과 예방 교육, 시각장애인 지원을 돕습니다.'],
+      ['교육·청소년','청소년 교육과 지역 인재의 성장을 지원합니다.'],
+      ['환경','환경 정화와 보전 활동을 통해 생활환경을 돌봅니다.'],
+      ['보건·복지','지역 보건과 복지를 지원하고, 당뇨병 등 질환의 예방과 인식 개선을 돕습니다.']]},
+  lcif:{intro:'LCIF는 여러 클럽이 공동으로 추진하는 봉사사업을 교부금으로 지원하는 국제라이온스재단입니다.',
+    sections:[['긴급구호','재난이 발생한 지역의 초기 대응과 긴급 지원을 돕습니다.'],
+      ['교부금과 국제원조','지역사회 사업에는 일반교부금, 국제 협력 사업에는 국제원조 등 사업에 맞는 지원 프로그램이 있습니다.']]},
+  about:{intro:'2026–2027 회기 354-C지구의 운영 방향을 소개합니다.', facts:[['제45대 총재','박순'],['회기 슬로건','봉사는 용기다']],
+    sections:[['이번 회기 운영 방향','회원 확대, 봉사활동의 질 향상, 위원회 활성화, 클럽 운영 지원을 중심으로 회원이 참여하는 지구를 지향합니다.']]},
+  officers:{intro:'2026–2027 회기 지구 집행부 및 감사입니다.', facts:[
+    ['총재','박순'],['직전총재','김남형'],['제1부총재','신현진'],['제2부총재','신상기'],
+    ['사무총장','김종부 (다보)'],['사무부총장','김재중'],['의전부총장','김진'],
+    ['재무총장','이원선'],['재무부총장','이기철'],['감사','이명열 · 오형락 · 손준용']]},
+  location:{intro:'354-C지구 사무국은 라이온스회관 3층에 있습니다.', facts:[
+    ['주소','서울특별시 동대문구 천호대로 455, 라이온스회관 3층'],
+    ['지하철','5호선 장한평역에서 군자교 방향으로 도보 이동'],['전화','02-2242-6427']]},
+  gallery:{intro:'지구가 공개한 주요 행사와 현장 소식입니다.', entries:[
+    ['찾아가는 연수원 · 강북클럽','2026-10-07','/service/event_gallery.php?type=view&uid=33187','지구 연수원이 강북클럽을 방문해 연수를 진행한 기록입니다.'],
+    ['찾아가는 연수원 · 광일클럽','2026-09-28','/service/event_gallery.php?type=view&uid=33186','광일클럽에서 클럽 헌장과 라이온스 규정을 주제로 교육을 진행했습니다.'],
+    ['지역부총재 사업설명회','2026-09-02','/service/event_gallery.php?type=view&uid=32745','지역부총재 대상 사업설명회 공식 갤러리입니다.']]},
+  regional:{intro:'지역 단위의 활동과 합동봉사 기록입니다.', entries:[
+    ['1지역 제1차 합동봉사','2026-11-16','/service/local_news.php?type=view&uid=33240','1지역 첫 합동봉사 기록입니다.'],
+    ['1지역 사랑과 행복의 어울림 한마당','2026-11-16','/service/local_news.php?type=view&uid=33239','1지역 합동봉사와 함께 진행된 행사 기록입니다.']]},
+  service:{intro:'354-C지구 소속 클럽의 최근 봉사 소식입니다.',entries:DISTRICT_SERVICE},
+  magazine:{intro:'국제라이온스 공식 기관지 라이온지의 최근 발행 목록입니다.',facts:[
+    ['2026년 12월호','2026. 12. 4. 발행'],['2026년 11월호','2026. 11. 2. 발행'],['2026년 10월호','2026. 10. 5. 발행']],
+    sections:[['전체 호 열람','전자책과 지난 호는 공식 기관지 목록에서 열 수 있습니다.']]},
+  disclosure:{intro:'354-C지구가 공개하는 기부금 모금액과 활용 실적입니다.',entries:[
+    ['2025년 기부금 모금·활용 실적','2026-04-20','/community/data3.php?type=view&uid=30289','2025년 공익법인 결산 공시 서식과 출연재산 보고서가 공개돼 있습니다.'],
+    ['2024년 기부금 모금·활용 실적','2025-09-29','/community/data3.php?type=view&uid=30288','2024년 회기 공시 자료입니다.']]},
+  documents:{intro:'지구 운영과 행정에 쓰는 공문과 서식입니다.',entries:[
+    ['2026–2027 회기 사진·주제·엠블럼','2026-07-01','/data/data.php?type=view&uid=30202','회기 공식 시각 자료가 게시돼 있습니다.'],
+    ['지구 헌장 및 규정','2025-03-29','/data/data.php?type=view&uid=30198','354-C지구 운영에 적용되는 헌장과 규정을 확인할 수 있습니다.']]},
+  forms:{intro:'월례회 준비와 회원 등록, 클럽 운영에 쓰는 서식입니다.',entries:[
+    ['신입회원 입회선서·회장 선서','2026-08-24','/data/data1.php?type=view&uid=32717','입회 및 회장 선서에 사용하는 클럽 참고 서식입니다.'],
+    ['임팩트 교부금 신청·보고서','2026-08-14','/data/data1.php?type=view&uid=32702','교부금 신청과 결과 보고 때 참고하는 공식 양식입니다.']]},
+  training:{intro:'신입회원과 클럽 임원을 위한 연수 자료입니다.',entries:[
+    ['신입회원 영입 안내서','2026-09-02','/data/data2.php?type=view&uid=32746','신입회원에게 가입을 안내할 때 참고하는 자료입니다.'],
+    ['회의 진행 요령','2026-08-08','/data/data2.php?type=view&uid=32660','회의 순서와 진행 방법을 정리한 연수 자료입니다.'],
+    ['신입회원 과정','2026-08-08','/data/data2.php?type=view&uid=32658','클럽과 봉사활동을 처음 접하는 회원을 위한 교재입니다.']]},
+};
+const DISTRICT_EVENTS=[
+  ['2026-12-02','제1회 헌장규정개정위원회'],
+  ['2026-12-04','제2회 지역·지대·클럽회장 합동회의'],
+  ['2026-12-07','제2회 신입회원 오리엔테이션'],
+  ['2026-12-09','정광클럽 월례회'],
+  ['2026-12-16','독도사랑클럽 월례회'],
+  ['2026-12-17','제2회 회관관리위원회'],
+  ['2026-12-22','제1회 선거관리위원회'],
+  ['2026-12-23','제2회 헌장규정개정위원회'],
+  ['2026-12-31','해맞이 행사 (1월 1일까지)'],
+];
+const DISTRICT_CLUBS=[
+  ["파고다", "1968-11-12", "중앙"],
+  ["흥인", "1970-07-25", "반도"],
+  ["을지", "1976-10-19", "반도"],
+  ["아카데미", "1977-03-30", "서울"],
+  ["동도", "1977-05-23", "국도"],
+  ["무궁화", "1977-11-07", "삼일"],
+  ["태우", "1978-10-23", "용마"],
+  ["서부", "1979-03-15", "아카데미"],
+  ["북서울", "1979-04-04", "서서울"],
+  ["동봉", "1979-05-18", "동도"],
+  ["통일", "1979-05-18", "파고다"],
+  ["서도", "1979-05-29", "국도"],
+  ["동일", "1979-07-11", "동도"],
+  ["독립문", "1980-01-24", "한강"],
+  ["동우", "1980-09-04", "동광"],
+  ["금화", "1980-11-10", "중앙"],
+  ["무도", "1981-03-13", "성봉"],
+  ["국일", "1981-03-30", "동원"],
+  ["연궁", "1981-05-15", "대동"],
+  ["정광", "1981-10-06", "종오"],
+  ["뉴서울", "1982-05-13", "통일"],
+  ["다보", "1984-04-13", "동보"],
+  ["다산", "1985-05-06", "흥인"],
+  ["한강", "1985-12-19", "일주"],
+  ["정일", "1989-03-13", "정광"],
+  ["청강", "1991-03-22", "독립문"],
+  ["동경", "1991-05-24", "샛별"],
+  ["백상", "1994-01-19", "동경"],
+  ["송죽", "1995-04-13", "무악"],
+  ["강북", "1996-05-13", "한강"],
+  ["경우", "1997-03-26", "서도"],
+  ["한마음", "1997-08-14", "강남"],
+  ["대원", "1998-11-05", "명동"],
+  ["금강", "1998-12-21", "한강"],
+  ["뉴중앙", "2000-12-04", "정광"],
+  ["홍익", "2000-12-04", "다보"],
+  ["신화", "2001-02-16", "독립문"],
+  ["타워", "2002-01-10", "봉화"],
+  ["은평", "2002-02-13", "무악"],
+  ["뉴한마음", "2002-06-12", "한마음"],
+  ["배봉", "2003-02-24", "다보"],
+  ["리치", "2003-04-04", "수정"],
+  ["그린", "2003-11-20", "강북"],
+  ["경동", "2004-06-28", "한강"],
+  ["뉴은평", "2004-06-28", "무악"],
+  ["고담", "2004-06-28", "태우"],
+  ["하나로", "2005-01-03", "무궁화"],
+  ["광일", "2006-05-08", "아리랑"],
+  ["한성인", "2006-09-26", "경동"],
+  ["청동", "2007-03-12", "연궁"],
+  ["도봉", "2007-04-12", "동대문"],
+  ["뉴공작", "2009-06-15", "국일"],
+  ["성북", "2011-04-08", "양천월드"],
+  ["퀸도봉산", "2011-06-24", "동도"],
+  ["한양인", "2012-04-27", "배봉"],
+  ["APP", "2012-09-24", "국일"],
+  ["세종로", "2013-03-20", "정우"],
+  ["뉴성북", "2013-03-20", "고인"],
+  ["서구", "2014-02-26", "서문"],
+  ["불암산", "2015-06-09", "세종로"],
+  ["청마", "2015-10-29", "배봉"],
+  ["스마일", "2015-12-02", "리치"],
+  ["백호", "2017-01-10", "성북,뉴성북"],
+  ["사오", "2020-10-29", "한강"],
+  ["골드", "2020-12-29", "서구"],
+  ["경화", "2021-08-24", "뉴한마음"],
+  ["늘사랑", "2021-10-29", "국일"],
+  ["노블", "2021-11-29", "북서울"],
+  ["한아름", "2022-04-28", "리치"],
+  ["신세계로", "2024-05-17", "뉴성북"],
+  ["배꽃", "2024-11-20", "한마음"],
+  ["체리", "2025-01-09", "키위"],
+  ["반딧불", "2025-09-19", "뉴한마음"],
+  ["카도", "2025-10-16", "흥인"],
+  ["정황", "2026-02-28", "을지"],
+  ["독도사랑", "2026-03-01", "세종로"],
+  ["예인", "2026-03-07", "국일"],
+  ["메디컬", "2026-03-19", "늘사랑"],
+];
+const DISTRICT_REGIONS=[
+  ["1지역", [["1지대", ["흥인", "금화", "세종로", "청마"]], ["2지대", ["백상", "타워", "노블"]], ["3지대", ["카도", "한마음", "서구"]]]],
+  ["2지역", [["1지대", ["강북", "독립문", "정황"]], ["2지대", ["청강", "뉴한마음", "반딧불"]], ["3지대", ["동봉", "백호", "북서울"]]]],
+  ["3지역", [["1지대", ["다보", "서도", "고담"]], ["2지대", ["을지", "한성인", "스마일"]], ["3지대", ["퀸도봉산", "신화", "사오"]], ["4지대", ["늘사랑", "송죽", "대원"]]]],
+  ["4지역", [["1지대", ["정일", "동일", "정광"]], ["2지대", ["경동", "배봉"]], ["3지대", ["통일", "연궁", "그린"]], ["4지대", ["파고다", "하나로", "배꽃"]]]],
+  ["5지역", [["1지대", ["동도", "다산", "동경"]], ["2지대", ["아카데미", "APP", "뉴성북", "한아름"]], ["3지대", ["광일", "불암산", "골드", "체리"]]]],
+  ["6지역", [["1지대", ["태우", "무궁화", "동우", "뉴중앙"]], ["2지대", ["도봉", "청동", "성북"]], ["3지대", ["무도", "은평", "뉴은평"]]]],
+  ["7지역", [["1지대", ["국일", "서부", "뉴공작"]], ["2지대", ["한강", "뉴서울", "경우"]], ["3지대", ["경화", "리치", "신세계로"]], ["4지대", ["금강", "한양인", "예인", "홍익"]]]],
+  ["지구관리지역", [["", ["독도사랑", "메디컬"]]]],
 ];
 const DISTRICT_NOTICES=[
   {id:'354c-33257',title:'2026–2027 제1차 신입회원 오리엔테이션 안내',date:'2026-11-30',
@@ -390,7 +562,7 @@ const cohorts=()=>[...new Set(S.members.map(m=>m.cohort).filter(Boolean))].sort(
 const phImg=(k)=>{const c={'#ph1':['#0f5b4a','#3fb08a','단체 사진'],'#ph2':['#0e6a7a','#3f9ad1','정화 활동'],'#ph3':['#6b4a12','#c99a3c','기념 촬영']}[k];return c?'<div class="ph" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+c[2]+'<br>(예시)</div>':'<img src="'+esc(k)+'" alt="">'};
 
 const app=document.getElementById('app');
-let ui={coh:'all',q:'',board:'all',cm:null,sel:today,ecoh:'all',dueAll:false};
+let ui={coh:'all',q:'',board:'all',cm:null,sel:today,dueAll:false};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 function applyDesign(node,club){
   node.style.setProperty('--club',colorOf(club));
@@ -432,7 +604,7 @@ function resizeImg(file,max=760){return new Promise((res,rej)=>{const fr=new Fil
 
 function evRow(e){
   const d=parseD(e.date),my=e.att[S.me],yes=Object.values(e.att).filter(v=>v==='yes').length,past=e.date<today;
-  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span></div><div style="min-width:0"><div class="t">'+(e.cohort?'<span class="tag">'+e.cohort+'기</span>':'')+esc(e.title)+'</div><div class="m">'+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+(can('events')?' · <a href="#" data-evdel="'+e.id+'">삭제</a>':'')+'</div></div>'+
+  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span></div><div style="min-width:0"><div class="t">'+esc(e.title)+'</div><div class="m">'+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+(can('events')?' · <a href="#" data-evdel="'+e.id+'">삭제</a>':'')+'</div></div>'+
   (!past?'<div class="rsvp" data-e="'+e.id+'"><button type="button" data-v="yes" class="'+(my==='yes'?'yes':'')+'">참석</button><button type="button" data-v="no" class="'+(my==='no'?'no':'')+'">불참</button></div>':'<span></span>')+'</div>';
 }
 const roleTag=(r)=>r==='회원'?'':'<span class="role'+(r==='고문'?' p':r==='회장'?'':' s')+'">'+esc(r)+'</span>';
@@ -462,9 +634,8 @@ function homeShortcuts(){
 function districtHomeLinks(){
   return '<section class="district-home" aria-label="354-C지구 소식">'+
     '<a class="district-banner" href="#district"><strong>354-C지구 소식과 자료</strong>'+ic('chev')+'</a>'+
-    '<div class="district-quick">'+sourceLink(DISTRICT_ORIGIN+'/community/notice.php','지구 공지')+
-    sourceLink(DISTRICT_ORIGIN+'/community/calendar.php','지구 일정')+
-    sourceLink(DISTRICT_ORIGIN+'/data/data1.php','클럽 자료실')+'</div></section>';
+    '<div class="district-quick"><a href="#district-notices">지구 공지</a>'+
+    '<a href="#district-calendar">지구 일정</a><a href="#district-forms">클럽 자료실</a></div></section>';
 }
 function vHome(){
   const c=S.club,up=upcomingEvents(),n=up[0];
@@ -511,13 +682,13 @@ async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.
 function vEvents(){
   const base=parseD((ui.cm||today.slice(0,7))+'-01'),Y=base.getFullYear(),Mo=base.getMonth();
   const first=new Date(Y,Mo,1).getDay(),days=new Date(Y,Mo+1,0).getDate();
-  const evs=S.events.filter(e=>ui.ecoh==='all'||!e.cohort||e.cohort===+ui.ecoh);
+  const evs=S.events;
   const has=new Set(evs.map(e=>e.date));
   let cells=WD.split('').map(w=>'<div class="h">'+w+'</div>').join('');
   for(let i=0;i<first;i++)cells+='<span></span>';
   for(let d=1;d<=days;d++){const k=Y+'-'+pad(Mo+1)+'-'+pad(d);cells+='<button type="button" data-day="'+k+'" class="'+(k===today?'t ':'')+(k===ui.sel?'sel':'')+'">'+d+(has.has(k)?'<i></i>':'')+'</button>'}
   const sel=evs.filter(e=>e.date===ui.sel),up=evs.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)),past=evs.filter(e=>e.date<today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-  return header('일정')+'<main><div class="chips">'+[['all','전체'],...cohorts().map(c=>[String(c),c+'기'])].map(([k,l])=>'<button data-ecoh="'+k+'" class="'+(String(ui.ecoh)===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+  return header('일정')+'<main>'+
   '<div class="calhead"><button class="ib" data-mon="-1" aria-label="이전 달">'+ic('back')+'</button><b>'+Y+'년 '+(Mo+1)+'월</b><button class="ib" data-mon="1" aria-label="다음 달">'+ic('chev')+'</button></div><div class="cal">'+cells+'</div>'+
   '<h2>'+fmtD(ui.sel)+'</h2><div class="box">'+(sel.map(evRow).join('')||'<p class="muted">이 날은 일정이 없어요.</p>')+'</div>'+
   '<h2>다가오는 일정</h2><div class="box">'+(up.map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div>'+
@@ -624,25 +795,85 @@ function vSettings(id){
 function vDistrictSources(fromSettings=false){
   const edit=fromSettings===true&&isAdmin();
   return header('354-C지구 자료',edit?'settings':'more')+'<main>'+
-    '<h2>공식 메뉴 <span>'+sourceLink(DISTRICT_ORIGIN+'/','지구 홈페이지')+'</span></h2><div class="box district-directory">'+
+    '<h2>공식 메뉴</h2><div class="box district-directory">'+
     DISTRICT_SECTIONS.map(([name,links])=>'<details><summary>'+esc(name)+'</summary><div class="menu">'+
-      links.map(([label,path])=>sourceLink(DISTRICT_ORIGIN+path,label)).join('')+'</div></details>').join('')+'</div>'+
+      links.map(([id,label])=>'<a class="district-entry-link" href="#district-'+id+'">'+esc(label)+ic('chev')+'</a>').join('')+'</div></details>').join('')+'</div>'+
     '<h2>다보 클럽 기본정보</h2><div class="greet"><b>354-C지구</b><p>1984년 4월 13일 창립 · 스폰서 클럽 동보</p>'+
-    '<p>'+sourceLink(DABO.source,'클럽 소개 원문')+'</p>'+
+    '<p>'+'<a href="#district-clubs">소속 클럽 보기</a>'+'</p>'+
     (edit?'<div class="source-actions"><a class="btn sm ghost" href="#settings-basic">클럽 기본정보 열기</a></div>':'')+'</div>'+
     '<h2>354-C지구 로고</h2><div class="greet"><img class="source-logo" src="'+DISTRICT_LOGO+'" alt="국제라이온스협회 354-C지구 로고">'+
     '<p>'+sourceLink('https://lions354c.com/images/logo.png','로고 원본')+'</p>'+
     (edit?'<div class="source-actions"><a class="btn sm ghost" href="#settings-design">화면 디자인 열기</a></div>':'')+'</div>'+
     '<h2>내려받기</h2>'+DISTRICT_DOWNLOADS.map(item=>'<div class="greet"><b>'+esc(item.title)+'</b><p class="muted">'+esc(item.note)+'</p>'+
       '<div class="source-actions btns"><a class="btn sm ghost" href="'+esc(item.file)+'" download="'+esc(item.name)+'">파일 내려받기</a>'+
-      sourceLink(item.url,item.file.endsWith('.xlsx')?'최신 일정 보기':'원문 보기')+'</div></div>').join('')+
+      (item.file.endsWith('.xlsx')?'<a href="#district-calendar">지구 일정 보기</a>':'<a href="#district-forms">클럽 자료실 보기</a>')+'</div></div>').join('')+
     '<h2>최근 지구 공지</h2>'+DISTRICT_NOTICES.map(item=>'<div class="greet"><b>'+esc(item.title)+'</b><p class="muted">'+esc(item.date)+'</p>'+
-      '<p>'+esc(item.summary)+'</p><p>'+sourceLink(item.url)+'</p>'+
+      '<p>'+esc(item.summary)+'</p><p><a href="#district-notices">지구 공지 보기</a></p>'+
       (edit&&can('posts')?'<div class="source-actions">'+(S.posts.some(post=>post.id===item.id)?'<a class="btn sm ghost" href="#p-'+item.id+'">등록한 공지 보기</a>':
       '<button type="button" class="btn sm ghost" data-district-notice="'+item.id+'">공지 작성</button>')+'</div>':'')+'</div>').join('')+
-    '<h2>최근 클럽 봉사 소식</h2><div class="box">'+
-      DISTRICT_SERVICE.map(([title,date,path])=>'<div class="district-headline"><time class="muted" datetime="'+date+'">'+date+'</time>'+
-      sourceLink(DISTRICT_ORIGIN+path,title)+'</div>').join('')+'</div></main>';
+    '<h2>최근 클럽 봉사 소식 <a href="#district-service">전체 보기</a></h2>'+districtEntries(DISTRICT_SERVICE)+'</main>';
+}
+function districtFacts(facts){
+  return '<dl class="district-facts">'+facts.map(([label,value])=>
+    '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';
+}
+function districtEntries(entries){
+  return '<div class="box district-entries">'+entries.map(([title,date,path,summary])=>
+    '<details><summary><b>'+esc(title)+'</b><time datetime="'+esc(date)+'">'+esc(date)+'</time></summary>'+
+    '<p>'+esc(summary)+'</p><p>'+sourceLink(path.startsWith('/')?DISTRICT_ORIGIN+path:path,'공식 원문 열기')+'</p></details>').join('')+'</div>';
+}
+function districtDownload(item,label='파일 내려받기'){
+  return '<a class="btn sm ghost" href="'+esc(item.file)+'" download="'+esc(item.name)+'">'+esc(label)+'</a>';
+}
+function districtClubRows(query){
+  const term=query.trim().toLocaleLowerCase('ko');
+  const matches=DISTRICT_CLUBS.filter(([name])=>name.toLocaleLowerCase('ko').includes(term));
+  return '<p class="muted" role="status">'+matches.length+'개 클럽</p>'+
+    (matches.length?'<div class="box">'+matches.map(([name,founded,sponsor])=>
+      '<div class="district-club"><b>'+esc(name)+'</b><span class="muted">'+
+      [founded&&founded!=='-'?'창립 '+esc(founded):'',sponsor&&sponsor!=='-'?'스폰서 '+esc(sponsor):''].filter(Boolean).join(' · ')+'</span></div>').join('')+'</div>':
+      '<p class="empty">찾는 클럽이 없어요.</p>');
+}
+function districtRegions(){
+  return '<p class="muted">2026–2027 회기 · 2026년 7월 31일 편성 기준</p>'+
+    '<div class="box district-entries">'+DISTRICT_REGIONS.map(([name,zones])=>
+      '<details'+(name==='3지역'?' open':'')+'><summary><b>'+esc(name)+'</b></summary>'+
+      districtFacts(zones.map(([zone,clubs])=>[zone||'소속 클럽',clubs.join(' · ')]))+'</details>').join('')+'</div>';
+}
+function districtCalendar(){
+  return '<p class="muted">2026년 12월 · '+DISTRICT_CHECKED+' 확인</p><div class="box">'+
+    DISTRICT_EVENTS.map(([date,title])=>'<div class="district-headline"><time class="muted" datetime="'+date+'">'+
+      esc(fmtD(date))+'</time><b>'+esc(title)+'</b></div>').join('')+'</div>'+
+    districtDownload(DISTRICT_DOWNLOADS[1],'12월 일정표 받기');
+}
+function districtStory(content){
+  return '<p class="district-intro">'+esc(content.intro)+'</p>'+
+    (content.facts?'<div class="box">'+districtFacts(content.facts)+'</div>':'')+
+    (content.sections||[]).map(([title,body])=>'<section class="greet"><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></section>').join('')+
+    (content.entries?districtEntries(content.entries):'');
+}
+function districtPage(id){
+  const {label,path}=DISTRICT_PAGES[id];
+  const special={
+    clubs:()=>'<p class="muted">354-C지구 공식 클럽 명단</p><label class="f">클럽 이름으로 검색<input type="search" id="district-club-search" placeholder="예: 다보"></label>'+
+      '<div id="district-club-list">'+districtClubRows('')+'</div>',
+    regions:districtRegions,
+    calendar:districtCalendar,
+    notices:()=>'<p class="muted">354-C지구에서 공개한 최신 공지입니다.</p>'+districtEntries(DISTRICT_NOTICES.map(item=>
+      [item.title,item.date,item.url,item.summary])),
+  };
+  const content=Object.hasOwn(special,id)?special[id]():districtStory(DISTRICT_STORIES[id]);
+  const downloads={
+    ethics:{file:'district/lions-ethics.pdf',name:'라이온스_윤리강령.pdf'},
+    forms:DISTRICT_DOWNLOADS[0],
+  };
+  return header(label,'district')+'<main>'+content+
+    (Object.hasOwn(downloads,id)?'<div class="btns">'+districtDownload(downloads[id])+'</div>':'')+
+    '<footer class="district-source muted"><span>354-C지구 공개 자료 · '+DISTRICT_CHECKED+' 확인</span>'+
+    sourceLink(DISTRICT_ORIGIN+path,'공식 출처')+'</footer></main>';
+}
+function vDistrict(id){
+  return Object.hasOwn(DISTRICT_PAGES,id)?districtPage(id):vDistrictSources();
 }
 function bindDistrictSources(){
   $$('[data-district-notice]').forEach(button=>button.onclick=()=>{
@@ -763,9 +994,9 @@ function render(){
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
   document.getElementById('tabbar').innerHTML=[['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>'<a href="#'+k+'" class="'+(tab===k?'on':'')+'">'+ic(c)+l+'</a>').join('');
   if(p==='board')ui.board=id||'all';
-  const V={approve:vApprove,home:vHome,district:vDistrictSources,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
+  const V={approve:vApprove,home:vHome,district:vDistrict,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
   app.innerHTML=p==='m'?vMember(M(id)):p==='p'?vPost(S.posts.find(x=>x.id===id)):(V[p]||vHome)(id);
-  if(p==='settings'||p==='approve'){
+  if(p==='settings'||p==='approve'||p==='district'){
     const title=app.querySelector('.top h1')?.textContent;
     if(title)document.title=title+' · '+(DEMO?'체험 모드':S.club.short||S.club.name);
   }
@@ -777,6 +1008,11 @@ function liveSearch(sel,key){const q=$(sel);if(!q)return;q.oninput=()=>{ui[key]=
 function twice(btn,msg,fn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent=msg;return}fn()}
 
 function bind(p,id){
+  if(p==='district'&&id==='clubs'){
+    $('#district-club-search').oninput=e=>{
+      $('#district-club-list').innerHTML=districtClubRows(e.target.value);
+    };
+  }
   $$('.rsvp button').forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.id===b.parentNode.dataset.e);if(e.att[S.me]===b.dataset.v)delete e.att[S.me];else e.att[S.me]=b.dataset.v;save();render()});
   $$('[data-evdel]').forEach(a=>a.onclick=(ev)=>{ev.preventDefault();twice(a,'정말 삭제?',()=>{S.events=S.events.filter(x=>x.id!==a.dataset.evdel);save();render()})});
   if(p==='members'){
@@ -807,10 +1043,9 @@ function bind(p,id){
     on('#delMem',function(){twice(this,'한 번 더 누르면 삭제돼요',()=>{S.members=S.members.filter(x=>x!==m);save();location.hash='members'})});
   }
   if(p==='events'){
-    $$('[data-ecoh]').forEach(b=>b.onclick=()=>{ui.ecoh=b.dataset.ecoh;render()});
     $$('[data-day]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.day;render()});
     $$('[data-mon]').forEach(b=>b.onclick=()=>{const d=parseD((ui.cm||today.slice(0,7))+'-01');d.setMonth(d.getMonth()+(+b.dataset.mon));ui.cm=d.getFullYear()+'-'+pad(d.getMonth()+1);render()});
-    on('#fab',()=>sheet('일정 추가','<label class="f">일정 이름<input name="title" id="e-title" required placeholder="예: 월례회"></label><div class="two"><label class="f">날짜<input name="date" id="e-date" type="date" required value="'+(ui.sel>=today?ui.sel:plus(7))+'"></label><label class="f">시간<input name="time" id="e-time" type="time" value="19:00"></label></div><label class="f">장소<input name="place" id="e-place" placeholder="예: 클럽 회관"></label><label class="f">대상<select name="cohort" id="e-cohort"><option value="0">전체 회원</option>'+cohorts().map(c=>'<option value="'+c+'">'+c+'기</option>').join('')+'</select></label>',fd=>{S.events.push({id:uid(),title:fd.title,date:fd.date,time:fd.time,place:fd.place||'미정',cohort:+fd.cohort,att:{}});ui.sel=fd.date;ui.cm=fd.date.slice(0,7)},'추가'));
+    on('#fab',()=>sheet('일정 추가','<label class="f">일정 이름<input name="title" id="e-title" required placeholder="예: 월례회"></label><div class="two"><label class="f">날짜<input name="date" id="e-date" type="date" required value="'+(ui.sel>=today?ui.sel:plus(7))+'"></label><label class="f">시간<input name="time" id="e-time" type="time" value="19:00"></label></div><label class="f">장소<input name="place" id="e-place" placeholder="예: 클럽 회관"></label>',fd=>{S.events.push({id:uid(),title:fd.title,date:fd.date,time:fd.time,place:fd.place||'미정',att:{}});ui.sel=fd.date;ui.cm=fd.date.slice(0,7)},'추가'));
   }
   if(p==='board'){
     $$('[data-board]').forEach(b=>b.onclick=()=>{history.replaceState(null,'',b.dataset.board==='all'?'#board':'#board-'+b.dataset.board);render()});
