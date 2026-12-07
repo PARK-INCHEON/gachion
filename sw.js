@@ -1,5 +1,5 @@
 // 앱 파일을 바꾸면 C(캐시 이름)의 숫자를 올려야 설치된 폰에도 새 버전이 퍼집니다.
-const C='club-v4';
+const C='club-v5';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const FB='https://www.gstatic.com/firebasejs/';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});

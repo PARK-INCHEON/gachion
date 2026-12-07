@@ -447,9 +447,23 @@ function bind(p,id){
     $$('[data-coh]').forEach(b=>b.onclick=()=>{ui.coh=b.dataset.coh;render()});
     on('#print',()=>{toast('인쇄 창에서 "PDF로 저장"을 고를 수 있어요');setTimeout(()=>{try{print()}catch(e){}},300)});
     on('#addMem',()=>sheet('회원 등록',memForm(),async fd=>{S.members.push(await readMemForm(fd,{id:uid(),role:'회원',joined:today}))},'등록'));
-    on('#bulk',()=>sheet('엑셀로 일괄 등록','<p class="muted" style="margin-top:0">엑셀에서 표를 복사해 그대로 붙여넣으세요. 한 줄에 한 명,<br>열 순서: 이름, 기수, 회사, 직함, 연락처</p><label class="f">명단<textarea name="t" id="bulk-t" style="min-height:160px" placeholder="홍길동&#9;21&#9;한빛상사&#9;대표&#9;010-1234-5678" required></textarea></label>',fd=>{
-      const rows=fd.t.split('\n').map(l=>l.split(/\t|,/).map(x=>x.trim())).filter(r=>r[0]&&r[0]!=='이름');
-      rows.forEach(r=>S.members.push({id:uid(),name:r[0],cohort:parseInt(r[1])||0,company:r[2]||'',title:r[3]||'',phone:r[4]||'',email:'',role:'회원',joined:today}));toast(rows.length+'명을 등록했어요')},'등록'));
+    on('#bulk',()=>sheet('엑셀로 일괄 등록','<p class="muted" style="margin-top:0">엑셀에서 이름, 기수, 회사, 직함, 연락처 순으로 다섯 열을 복사하세요. 이름을 제외한 빈 칸은 그대로 두세요.</p><label class="f">명단<textarea name="t" id="bulk-t" style="min-height:160px" placeholder="홍길동&#9;21&#9;한빛상사&#9;대표&#9;010-1234-5678" required></textarea></label><p role="alert" id="bulk-error" hidden></p>',(fd,f)=>{
+      const rows=[];
+      const lines=fd.t.split(/\r?\n/);
+      const separator=fd.t.includes('\t')?'\t':',';
+      const error=f.querySelector('#bulk-error');
+      const invalid=msg=>{error.textContent=msg;error.hidden=false;return false};
+      for(const [i,line] of lines.entries()){
+        if(!line.trim())continue;
+        const [name,cohort='',company='',title='',phone='',...extra]=line.split(separator).map(x=>x.trim());
+        if(name==='이름'&&cohort==='기수'&&!rows.length)continue;
+        if(!name||extra.length)return invalid((i+1)+'번째 줄의 이름과 열 순서를 확인해 주세요.');
+        const number=cohort.replace(/\s*기$/,'');
+        if(cohort&&(!/^\d+$/.test(number)||!Number.isSafeInteger(Number(number))))return invalid((i+1)+'번째 줄의 기수를 확인해 주세요. 예: 21 또는 21기');
+        rows.push({id:uid(),name,cohort:Number(number),company,title,phone,email:'',role:'회원',joined:today});
+      }
+      if(!rows.length)return invalid('등록할 회원을 한 명 이상 붙여넣으세요.');
+      S.members.push(...rows);},'등록'));
   }
   if(p==='m'){const m=M(id);if(!m)return;
     on('#editMem',()=>sheet('정보 수정',memForm(m),async fd=>{await readMemForm(fd,m)}));
