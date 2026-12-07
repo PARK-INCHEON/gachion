@@ -15,13 +15,13 @@ HEAD = '''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f5b4a">
+<meta name="theme-color" content="#123474">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="라이언스클럽">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="다보 라이온스">
+<link rel="manifest" href="manifest.json?v=dabo">
+<link rel="icon" href="icon-192.png?v=dabo">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=dabo">
 '''
 out = HEAD + head + '</head>\n<body>\n' + body.rstrip('\n') + '\n</body>\n</html>\n'
 (root / 'index.html').write_text(out, encoding='utf-8')
