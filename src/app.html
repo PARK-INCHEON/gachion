@@ -232,11 +232,49 @@ function seed(){
    rules:'(예시 회칙입니다. 클럽의 실제 회칙으로 바꿔 주세요.)\n\n제1조 (명칭) 본 클럽은 라이언스클럽(이하 "본 클럽")이라 한다.\n\n제2조 (목적) 본 클럽은 지역사회 봉사와 회원 상호 간의 친목을 목적으로 한다.\n\n제3조 (회원) 입회 절차를 거쳐 이사회의 승인을 받은 자로 한다.\n\n제4조 (임원) 회장, 직전회장, 부회장, 총무, 재무, 이사를 두며 임기는 1년으로 한다.\n\n제5조 (회의) 월례회는 매월 1회, 이사회는 필요 시 회장이 소집한다.\n\n제6조 (회비) 회비는 이사회에서 정하며, 경조사비는 회비에서 지출한다.',
    presidents:pres};
 }
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.club)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요');return false}};
+/* ===== 데이터 저장: Firebase(Firestore) =====
+   S는 화면이 쓰는 메모리 상태 객체. 화면 코드는 S를 고친 뒤 save()만 부르면 되고,
+   save()는 직전 서버 상태(last)와 비교해 바뀐 문서·필드만 Firestore에 씁니다.
+   웹 설정값은 공개돼도 되는 값입니다(보안은 firestore.rules가 담당). */
+const FB_CFG={apiKey:"AIzaSyA7U_3SBHTGgenuz6JY5A7ZhdFYxn_vKFI",authDomain:"lionsclub-app-4e6e2.firebaseapp.com",projectId:"lionsclub-app-4e6e2",storageBucket:"lionsclub-app-4e6e2.firebasestorage.app",messagingSenderId:"674201135057",appId:"1:674201135057:web:0e3c8af4a54eb8cd7d22f0"};
+const FB_URL='https://www.gstatic.com/firebasejs/13.4.0/';
+const COLS=['members','events','posts','ledger','presidents'];
+/* 실제 서버에 붙는 주소(Firebase 인증 '승인된 도메인'과 같아야 함). 그 밖의 곳(미리보기 등)이나 ?demo면 이 기기에만 저장하는 체험 모드 */
+const LIVE_HOSTS=['park-incheon.github.io','localhost','127.0.0.1'];
+const DEMO=!LIVE_HOSTS.includes(location.hostname)||/[?&]demo\b/.test(location.search);
+let S=null,ACC=null,GATE={st:'loading'},F=null,db=null,auth=null,last={},REQS=[],USERS=[];
+const plain=(x)=>JSON.parse(JSON.stringify(x));
+const isObj=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
+/* 키 순서와 무관한 비교용 문자열 (서버가 돌려주는 필드 순서가 달라도 '바뀜'으로 보지 않게) */
+const stab=(x)=>JSON.stringify(x,(k,v)=>isObj(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
+function patchOf(prev,cur,pre){const p={};
+  for(const k of new Set([...Object.keys(prev),...Object.keys(cur)])){
+    if(k==='id')continue;const a=prev[k],b=cur[k],path=pre?pre+'.'+k:k;
+    if(stab(a)===stab(b))continue;
+    if(b===undefined)p[path]=F.deleteField();
+    else if(isObj(a)&&isObj(b)&&!pre)Object.assign(p,patchOf(a,b,k));
+    else p[path]=plain(b);
+  }return p}
+const metaOf=()=>({club:S.club,rules:S.rules,dues:S.dues});
+function fail(e){console.error(e);toast(e&&e.code==='permission-denied'?'이 작업은 권한이 없어요':'저장하지 못했어요. 인터넷 연결을 확인해 주세요')}
+function sync(){
+  if(!db||!S)return true;
+  for(const c of COLS){
+    const prev=last[c]=last[c]||{},cur=new Map(S[c].map(x=>[x.id,x]));
+    for(const [id,x] of cur){const j=stab(x);if(prev[id]===j)continue;
+      const ref=F.doc(db,c,id);
+      if(prev[id]){const pt=patchOf(JSON.parse(prev[id]),plain(x));if(Object.keys(pt).length)F.updateDoc(ref,pt).catch(fail)}
+      else F.setDoc(ref,plain(x)).catch(fail);
+      prev[id]=j}
+    for(const id of Object.keys(prev))if(!cur.has(id)){F.deleteDoc(F.doc(db,c,id)).catch(fail);delete prev[id]}
+  }
+  const mj=stab(metaOf());
+  if(last.meta&&last.meta!==mj){const pt=patchOf(JSON.parse(last.meta),plain(metaOf()));if(Object.keys(pt).length)F.updateDoc(F.doc(db,'meta','club'),pt).catch(fail)}
+  last.meta=mj;return true;
+}
+const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요');return false}}return sync()};
 const M=(id)=>S.members.find(m=>m.id===id);
-const ME=()=>M(S.me)||{name:'나',id:S.me};
+const ME=()=>M(S.me)||{name:(ACC&&ACC.name)||'나',id:S.me};
 const isAdmin=()=>S.admin;
 const cohorts=()=>[...new Set(S.members.map(m=>m.cohort).filter(Boolean))].sort((a,b)=>b-a);
 const phImg=(k)=>{const c={'#ph1':['#0f5b4a','#3fb08a','단체 사진'],'#ph2':['#0e6a7a','#3f9ad1','정화 활동'],'#ph3':['#6b4a12','#c99a3c','기념 촬영']}[k];return c?'<div class="ph" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+c[2]+'<br>(예시)</div>':'<img src="'+esc(k)+'" alt="">'};
@@ -255,7 +293,7 @@ function sheet(title,html,onSubmit,label){
   document.body.appendChild(bg);return {el:bg,close};
 }
 const header=(t,back,right)=>'<header class="top">'+(back?'<a class="ib back" href="#'+back+'" aria-label="뒤로">'+ic('back')+'</a>':'')+'<h1>'+esc(t)+'</h1>'+(right||'')+'</header>';
-function resizeImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function resizeImg(file,max=760){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 
 function evRow(e){
   const d=parseD(e.date),my=e.att[S.me],yes=Object.values(e.att).filter(v=>v==='yes').length,past=e.date<today;
@@ -306,7 +344,7 @@ function memForm(m){m=m||{};const cs=cohorts();
   '<label class="f">연락처<input name="phone" id="mf-phone" type="tel" value="'+esc(m.phone||'')+'"></label><label class="f">이메일<input name="email" id="mf-email" type="email" value="'+esc(m.email||'')+'"></label>'+
   (isAdmin()?'<label class="f">클럽 직책<select name="role" id="mf-role">'+ROLES.map(r=>'<option'+(r===(m.role||'회원')?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'');
 }
-async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),cohort:+fd.cohort||0,company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.role)m.role=fd.role;if(f&&f.size){try{m.photo=await resizeImg(f)}catch(e){}}return m}
+async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),cohort:+fd.cohort||0,company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.role)m.role=fd.role;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
 
 function vEvents(){
   const base=parseD((ui.cm||today.slice(0,7))+'-01'),Y=base.getFullYear(),Mo=base.getMonth();
@@ -335,7 +373,7 @@ function vBoard(){
 
 function vPost(p){
   if(!p)return header('게시글','board')+'<main><div class="empty">글을 찾을 수 없어요.</div></main>';
-  const can=isAdmin()||p.author===ME().name;
+  const can=isAdmin()||(ACC&&p.uid===ACC.uid)||(DEMO&&p.author===ME().name);
   return header(BOARDS[p.board],'board')+'<main class="article"><span class="tag'+(p.board==='family'?' fam':'')+'">'+BOARDS[p.board]+(p.cohort?' · '+p.cohort+'기':'')+'</span><h1>'+esc(p.title)+'</h1><div class="muted">'+esc(p.author)+' · '+fmtD(p.at)+'</div>'+
   '<div class="body">'+esc(p.body)+'</div>'+p.photos.map(x=>x.startsWith('#')?'<div style="aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin-bottom:8px">'+phImg(x)+'</div>':'<img src="'+esc(x)+'" alt="">').join('')+
   (can?'<div class="btns" style="margin-top:12px"><button class="btn sm ghost" id="delPost">글 삭제</button>'+(isAdmin()?'<button class="btn sm ghost" id="pinPost">'+(p.pin?'고정 해제':'맨 위 고정')+'</button>':'')+'</div>':'')+
@@ -347,8 +385,8 @@ function vMore(){
   const me=ME();
   return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()?'<span class="adm">관리자</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
   '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a></div>'+
-  '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>클럽 설정·백업</span></a>':'')+'<a href="#" id="whoami">'+ic('user')+'<span>다른 회원으로 보기</span><small>체험용</small></a></div>'+
-  '<p class="note">'+esc(S.club.name)+' · 예시 회원과 글은 모두 가상의 데이터입니다.<br>지금은 이 기기에만 저장돼요.</p></main>';
+  '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()&&!DEMO?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 관리</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>클럽 설정·백업</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
+  '<p class="note">'+esc(S.club.name)+(DEMO?' · 체험 모드: 이 기기에만 저장돼요.':' · 회원 전용 · 모든 기기에서 함께 보여요.')+'</p></main>';
 }
 
 function vMoney(){
@@ -383,15 +421,16 @@ function vSettings(){const c=S.club;
   return header('클럽 설정·백업','more')+'<main><form id="setf"><label class="f">클럽 이름<input name="name" id="s-name" required value="'+esc(c.name)+'"></label><div class="two"><label class="f">짧은 이름<input name="short" id="s-short" maxlength="12" value="'+esc(c.short)+'"></label><label class="f">월 회비(원)<input name="fee" id="s-fee" type="number" min="0" step="1000" value="'+c.fee+'"></label></div>'+
   '<label class="f">부제 (지구·소속 등)<input name="sub" id="s-sub" value="'+esc(c.sub)+'"></label><label class="f">소개<textarea name="intro" id="s-intro">'+esc(c.intro)+'</textarea></label><label class="f">로고 이미지<input type="file" name="logo" id="s-logo" accept="image/*"></label>'+
   '<div style="font-size:14px;font-weight:500;margin-bottom:14px">대표 색<div class="colors">'+COLORS.map(x=>'<label><input type="radio" name="color" value="'+x+'"'+(x===c.color?' checked':'')+'><span style="background:'+x+'"></span></label>').join('')+'</div></div><button class="btn full" type="submit">저장</button></form>'+
-  '<h2>데이터</h2><div class="btns"><button class="btn sm ghost" id="export">백업 파일 받기</button><label class="btn sm ghost">백업 불러오기<input type="file" id="import" accept=".json" hidden></label></div><button class="btn full warn" id="reset">예시 데이터로 초기화</button></main>'}
+  '<h2>데이터</h2><div class="btns"><button class="btn sm ghost" id="export">백업 파일 받기</button><label class="btn sm ghost">백업 불러오기<input type="file" id="import" accept=".json" hidden></label></div><button class="btn full warn" id="reset">전체 데이터 비우기 (내 회원 정보만 남김)</button><p class="muted">예시 데이터를 지우고 실제 명부로 시작할 때 쓰세요. 지우기 전에 백업 파일을 받아 두세요.</p></main>'}
 
 function render(){
+  if(!S){document.getElementById('tabbar').innerHTML='';app.innerHTML=vGate();bindGate();return}
   applyColor();
   const h=location.hash.slice(1)||'home',i=h.indexOf('-'),p=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
   document.getElementById('tabbar').innerHTML=[['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>'<a href="#'+k+'" class="'+(tab===k?'on':'')+'">'+ic(c)+l+'</a>').join('');
   if(p==='board')ui.board=id||'all';
-  const V={home:vHome,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
+  const V={approve:vApprove,home:vHome,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
   app.innerHTML=p==='m'?vMember(M(id)):p==='p'?vPost(S.posts.find(x=>x.id===id)):(V[p]||vHome)();
   bind(p,id);
 }
@@ -427,14 +466,15 @@ function bind(p,id){
     on('#fab',()=>{const bs=Object.entries(BOARDS).filter(([k])=>k!=='notice'||isAdmin());
       sheet('글쓰기','<div class="two"><label class="f">게시판<select name="board" id="w-board">'+bs.map(([k,l])=>'<option value="'+k+'"'+(k===ui.board?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label class="f">대상<select name="cohort" id="w-cohort"><option value="0">전체</option>'+cohorts().map(c=>'<option value="'+c+'">'+c+'기</option>').join('')+'</select></label></div><label class="f">제목<input name="title" id="w-title" required maxlength="60"></label><label class="f">내용<textarea name="body" id="w-body"></textarea></label><label class="f">사진 (최대 6장)<input type="file" name="ph" id="w-ph" accept="image/*" multiple></label>',async (fd,f)=>{
         const files=[...f.querySelector('#w-ph').files].slice(0,6),photos=[];for(const x of files){try{photos.push(await resizeImg(x))}catch(e){}}
-        S.posts.push({id:uid(),board:fd.board,cohort:+fd.cohort,title:fd.title,body:fd.body,author:ME().name,at:today,photos,comments:[]})},'올리기')});
+        S.posts.push({id:uid(),board:fd.board,cohort:+fd.cohort,title:fd.title,body:fd.body,author:ME().name,uid:ACC?ACC.uid:'',at:today,photos,comments:[]})},'올리기')});
   }
   if(p==='p'){const po=S.posts.find(x=>x.id===id);if(!po)return;
     on('#delPost',function(){twice(this,'한 번 더 누르면 삭제',()=>{S.posts=S.posts.filter(x=>x!==po);save();location.hash='board'})});
     on('#pinPost',()=>{po.pin=!po.pin;save();render()});
     $('#cmt').onsubmit=(e)=>{e.preventDefault();const t=$('#cmt-t').value.trim();if(!t)return;po.comments.push({a:ME().name,t,at:today});save();render()};
   }
-  if(p==='more')on('#whoami',(e)=>{e.preventDefault();sheet('다른 회원으로 보기 (체험용)','<p class="muted" style="margin-top:0">실제 버전에서는 각자 로그인합니다. 지금은 다른 회원 입장에서 화면을 확인해 볼 수 있어요.</p><label class="f">회원<select name="me" id="w-me">'+S.members.slice().sort((a,b)=>b.cohort-a.cohort).map(m=>'<option value="'+m.id+'"'+(m.id===S.me?' selected':'')+'>'+(m.cohort?m.cohort+'기 ':'')+esc(m.name)+(m.role!=='회원'?' ('+m.role+')':'')+'</option>').join('')+'</select></label><label class="toggle"><input type="checkbox" name="admin" id="w-admin"'+(S.admin?' checked':'')+'> 관리자 권한 (회원·일정·회비 관리)</label>',fd=>{S.me=fd.me;S.admin=!!fd.admin},'바꾸기')});
+  if(p==='more')on('#logout',(e)=>{e.preventDefault();F.signOut(auth).then(()=>location.reload())});
+  if(p==='approve')bindApprove();
   if(p==='money'){
     $$('[data-due]').forEach(b=>b.onclick=()=>{ui.dueAll=b.dataset.due==='1';render()});
     $$('[data-paid]').forEach(b=>b.onclick=()=>{const a=S.dues[ym]=S.dues[ym]||[],k=b.dataset.paid,i=a.indexOf(k);if(i<0){a.push(k);if(S.club.fee)S.ledger.push({id:uid(),type:'in',amount:S.club.fee,memo:(+ym.slice(5))+'월 회비 · '+M(k).name,date:today,due:k})}else{a.splice(i,1);S.ledger=S.ledger.filter(l=>!(l.due===k&&l.date.startsWith(ym)))}save();render()});
@@ -447,15 +487,121 @@ function bind(p,id){
   }
   if(p==='install')on('#installBtn',async()=>{window.__inst.prompt();await window.__inst.userChoice;window.__inst=null;render()});
   if(p==='settings'){
-    $('#setf').onsubmit=async(e)=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));Object.assign(S.club,{name:fd.name,short:fd.short||fd.name.slice(0,12),fee:+fd.fee||0,sub:fd.sub,intro:fd.intro,color:fd.color||S.club.color});if(fd.logo&&fd.logo.size){try{S.club.logo=await resizeImg(fd.logo)}catch(x){}}save();toast('저장했어요');render()};
+    $('#setf').onsubmit=async(e)=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));Object.assign(S.club,{name:fd.name,short:fd.short||fd.name.slice(0,12),fee:+fd.fee||0,sub:fd.sub,intro:fd.intro,color:fd.color||S.club.color});if(fd.logo&&fd.logo.size){try{S.club.logo=await resizeImg(fd.logo,320)}catch(x){}}save();toast('저장했어요');render()};
     on('#export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='club-backup-'+today+'.json';a.click()});
-    const im=$('#import');im.onchange=async()=>{try{const d=JSON.parse(await im.files[0].text());if(!d.club)throw 0;S=d;save();toast('불러왔어요');render()}catch(e){toast('백업 파일이 아니에요')}};
-    on('#reset',function(){twice(this,'한 번 더 누르면 모든 기록이 예시로 바뀝니다',()=>{S=seed();save();render()})});
+    const im=$('#import');im.onchange=async()=>{try{const d=JSON.parse(await im.files[0].text());if(!d.club)throw 0;COLS.forEach(c=>d[c]=d[c]||[]);d.dues=d.dues||{};d.me=S.me;d.admin=S.admin;S=d;save();toast('불러왔어요');render()}catch(e){toast('백업 파일이 아니에요')}};
+    on('#reset',function(){twice(this,'한 번 더 누르면 회원·일정·글·장부가 모두 지워집니다',()=>{const me=M(S.me);S.members=me?[me]:[];S.events=[];S.posts=[];S.ledger=[];S.presidents=[];S.dues={};save();toast('비웠어요');render()})});
   }
+}
+/* ===== 로그인·가입 승인 화면 ===== */
+function vGate(){
+  const g=GATE,box=(t,b)=>'<main><section class="cover" style="margin-top:24px"><div class="logo">'+ini('라')+'</div><div class="sub">회원 전용 앱</div><h1>'+esc(g.club||'라이언스클럽')+'</h1></section><div class="greet" style="margin-top:16px"><b>'+t+'</b>'+b+'</div></main>';
+  if(g.st==='loading')return box('불러오는 중…','<p class="muted">잠시만 기다려 주세요.</p>');
+  if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. 구글 계정으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p><button class="btn full" id="gLogin">구글로 로그인</button>');
+  if(g.st==='setup')return box('처음 설정','<p>아직 클럽 데이터가 없어요. 지금 로그인한 계정('+esc(ACC.email)+')이 첫 관리자가 됩니다.</p><button class="btn full" id="gSeed">예시 데이터로 시작 (둘러보기용)</button><button class="btn full ghost" id="gEmpty" style="margin-top:10px">빈 명부로 시작</button>');
+  if(g.st==='pending')return box('승인 대기 중','<p>'+esc(ACC.email)+' 계정으로 가입을 요청했어요.<br>클럽 관리자가 승인하면 이 화면이 자동으로 바뀝니다.</p><button class="btn full ghost" id="gOut">다른 계정으로 로그인</button>');
+  return box('연결 오류','<p>'+esc(g.msg||'서버에 연결하지 못했어요.')+'</p><button class="btn full" id="gRetry">다시 시도</button>');
+}
+function bindGate(){
+  on('#gLogin',async()=>{const pv=new F.GoogleAuthProvider();try{await F.signInWithPopup(auth,pv)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')F.signInWithRedirect(auth,pv);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('로그인하지 못했어요 ('+e.code+')')}});
+  on('#gOut',()=>F.signOut(auth));
+  on('#gRetry',()=>location.reload());
+  const boot=async(sample)=>{
+    const d=sample?seed():{v:2,club:seed().club,rules:'(회칙을 입력해 주세요)',dues:{},members:[],events:[],posts:[],ledger:[],presidents:[]};
+    let me=sample?d.members.find(m=>m.id===d.me):null;
+    if(!me){me={id:uid(),name:ACC.name||'관리자',cohort:0,role:'회장',company:'',title:'',phone:'',email:ACC.email,joined:today};d.members.push(me)}
+    else me.email=ACC.email;
+    try{
+      const b=F.writeBatch(db);
+      b.set(F.doc(db,'meta','club'),{owner:ACC.uid,club:d.club,rules:d.rules,dues:d.dues});
+      b.set(F.doc(db,'meta','public'),{name:d.club.name,ready:true});
+      b.set(F.doc(db,'users',ACC.uid),{email:ACC.email,name:ACC.name,memberId:me.id,admin:true,at:today});
+      await b.commit();
+    }catch(e){console.error(e);toast('처음 설정에 실패했어요 ('+(e.code||e.message)+')');return}
+    toast('설정 중… 잠시만요');
+    Object.assign(ACC,{admin:true,memberId:me.id});
+    last={meta:stab({club:d.club,rules:d.rules,dues:d.dues})};COLS.forEach(c=>last[c]={});
+    S=d;S.me=me.id;S.admin=true;sync();listen();
+  };
+  on('#gSeed',function(){this.disabled=true;boot(true)});
+  on('#gEmpty',function(){this.disabled=true;boot(false)});
+}
+function vApprove(){
+  if(!isAdmin()||DEMO)return header('가입 승인','more')+'<main><div class="empty">관리자만 볼 수 있어요.</div></main>';
+  const linked=new Set(USERS.map(u=>u.memberId)),free=S.members.filter(m=>!linked.has(m.id)).sort((a,b)=>b.cohort-a.cohort||a.name.localeCompare(b.name,'ko'));
+  const guess=(r)=>(free.find(m=>m.email&&m.email.toLowerCase()===(r.email||'').toLowerCase())||free.find(m=>m.name===r.name)||{}).id;
+  const opts=(sel)=>'<option value="new">새 회원으로 등록</option>'+free.map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+(m.cohort?m.cohort+'기 ':'')+esc(m.name)+'</option>').join('');
+  return header('가입 승인·계정 관리','more')+'<main><h2>승인 대기 <small>'+REQS.length+'명</small></h2>'+
+  (REQS.map(r=>'<div class="greet" data-req="'+esc(r.uid)+'"><b>'+esc(r.name||'(이름 없음)')+'</b> <span class="muted">'+esc(r.email)+'</span><label class="f" style="margin-top:8px">회원수첩의 누구인가요?<select data-link>'+opts(guess(r))+'</select></label><label class="toggle"><input type="checkbox" data-adm> 관리자 권한도 주기</label><div class="btns" style="margin-top:8px"><button class="btn sm" data-ok>승인</button><button class="btn sm ghost" data-no>거절</button></div></div>').join('')||'<p class="muted">대기 중인 요청이 없어요.</p>')+
+  '<h2>승인된 계정 <small>'+USERS.length+'명</small></h2><div class="box">'+USERS.map(u=>{const m=M(u.memberId);return '<div class="row" data-user="'+esc(u.uid)+'"><div class="n"><b>'+esc(m?m.name:u.name)+'</b>'+(u.admin?'<span class="adm">관리자</span>':'')+'<div>'+esc(u.email)+'</div></div>'+(u.uid===ACC.uid?'<span class="muted">나</span>':'<button class="btn sm ghost" data-tadm>'+(u.admin?'관리자 해제':'관리자로')+'</button><button class="btn sm ghost" data-rm>접근 해제</button>')+'</div>'}).join('')+'</div></main>';
+}
+function bindApprove(){
+  $$('[data-req]').forEach(el=>{const r=REQS.find(x=>x.uid===el.dataset.req);
+    el.querySelector('[data-ok]').onclick=async()=>{let mid=el.querySelector('[data-link]').value;
+      if(mid==='new'){const m={id:uid(),name:r.name||r.email,cohort:0,role:'회원',company:'',title:'',phone:'',email:r.email,joined:today};S.members.push(m);save();mid=m.id}
+      try{await F.setDoc(F.doc(db,'users',r.uid),{email:r.email,name:r.name||'',memberId:mid,admin:el.querySelector('[data-adm]').checked,at:today});await F.deleteDoc(F.doc(db,'requests',r.uid));toast('승인했어요')}catch(e){fail(e)}};
+    el.querySelector('[data-no]').onclick=function(){twice(this,'정말 거절?',()=>F.deleteDoc(F.doc(db,'requests',r.uid)).catch(fail))};
+  });
+  $$('[data-user]').forEach(el=>{const u=USERS.find(x=>x.uid===el.dataset.user);
+    const t=el.querySelector('[data-tadm]');if(t)t.onclick=()=>F.updateDoc(F.doc(db,'users',u.uid),{admin:!u.admin}).catch(fail);
+    const rm=el.querySelector('[data-rm]');if(rm)rm.onclick=function(){twice(this,'정말 해제?',()=>F.deleteDoc(F.doc(db,'users',u.uid)).catch(fail))};
+  });
+}
+
+/* ===== Firebase 연결 ===== */
+let unsubs=[],pend=false;
+function soft(){const a=document.activeElement;if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q'){pend=true;return}render()}
+app.addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(render,0)}});
+/* 열려 있는 수정 창이 옛 객체를 붙잡고 있어도 저장되도록, 같은 id의 객체는 그대로 두고 내용만 갱신 */
+const merge=(old,arr)=>{const om=new Map((old||[]).map(x=>[x.id,x]));return arr.map(n=>{const o=om.get(n.id);if(!o)return n;for(const k of Object.keys(o))if(!(k in n))delete o[k];return Object.assign(o,n)})};
+function lerr(e){console.error(e);if(!S){GATE={st:'error',club:GATE.club,msg:'데이터를 불러오지 못했어요 ('+(e.code||e.message)+')'};render()}}
+function stop(){unsubs.forEach(u=>u());unsubs=[]}
+function listen(){
+  stop();const got=new Set(),need=COLS.length+1,D={};
+  const ready=()=>{if(got.size<need)return;
+    if(!S){S={v:2,me:ACC.memberId,admin:!!ACC.admin}}
+    Object.assign(S,D.meta||{});COLS.forEach(c=>S[c]=merge(S[c],D[c]||[]));S.presidents.sort((a,b)=>b.cohort-a.cohort);S.me=ACC.memberId;S.admin=!!ACC.admin;soft()};
+  COLS.forEach(c=>unsubs.push(F.onSnapshot(F.collection(db,c),q=>{last[c]={};D[c]=q.docs.map(d=>{const x=Object.assign(d.data(),{id:d.id});last[c][d.id]=stab(x);return x});got.add(c);ready()},lerr)));
+  unsubs.push(F.onSnapshot(F.doc(db,'meta','club'),d=>{const v=d.data()||{};D.meta={club:v.club,rules:v.rules||'',dues:v.dues||{}};last.meta=stab(D.meta);got.add('meta');ready()},lerr));
+  unsubs.push(F.onSnapshot(F.doc(db,'users',ACC.uid),d=>{if(!d.exists()){location.reload();return}const u=d.data();if(u.admin!==ACC.admin||u.memberId!==ACC.memberId){Object.assign(ACC,u);if(S){S.admin=!!u.admin;S.me=u.memberId;soft()}if(u.admin)listenAdmin()}}));
+  if(ACC.admin)listenAdmin();
+}
+let adminOn=false;
+function listenAdmin(){if(adminOn)return;adminOn=true;
+  unsubs.push(F.onSnapshot(F.collection(db,'requests'),q=>{REQS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('req',e)));
+  unsubs.push(F.onSnapshot(F.collection(db,'users'),q=>{USERS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('users',e)));
+}
+async function start(){
+  if(DEMO){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.club)S=seed();render();return}
+  render();
+  try{
+    const [A,U,FS]=await Promise.all(['app','auth','firestore'].map(m=>import(FB_URL+'firebase-'+m+'.js')));
+    F=Object.assign({},A,U,FS);
+    const fa=F.initializeApp(FB_CFG);
+    db=F.initializeFirestore(fa,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    auth=F.getAuth(fa);
+    F.getRedirectResult(auth).catch(e=>toast('로그인하지 못했어요 ('+e.code+')'));
+  }catch(e){console.error(e);GATE={st:'error',msg:'앱 구성 요소를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'};render();return}
+  try{const p=await F.getDoc(F.doc(db,'meta','public'));if(p.exists())GATE.club=p.data().name}catch(e){}
+  F.onAuthStateChanged(auth,async user=>{
+    stop();adminOn=false;S=null;ACC=null;REQS=[];USERS=[];last={};
+    if(!user){GATE.st='login';render();return}
+    ACC={uid:user.uid,email:user.email||'',name:user.displayName||''};GATE.st='loading';render();
+    try{
+      const u=await F.getDoc(F.doc(db,'users',user.uid));
+      if(u.exists()){Object.assign(ACC,u.data());listen();return}
+      const p=await F.getDoc(F.doc(db,'meta','public'));
+      if(!p.exists()){GATE.st='setup';render();return}
+      GATE.club=p.data().name;
+      await F.setDoc(F.doc(db,'requests',user.uid),{email:ACC.email,name:ACC.name,at:today});
+      GATE.st='pending';render();
+      unsubs.push(F.onSnapshot(F.doc(db,'users',user.uid),d=>{if(d.exists())location.reload()},()=>{}));
+    }catch(e){console.error(e);GATE={st:'error',club:GATE.club,msg:'데이터를 불러오지 못했어요 ('+(e.code||e.message)+')'};render()}
+  });
 }
 addEventListener('hashchange',()=>{scrollTo(0,0);render()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e});
-render();
+start();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

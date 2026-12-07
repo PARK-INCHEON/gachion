@@ -1,0 +1,77 @@
+rules_version = '2';
+// 라이언스클럽 앱 Firestore 보안 규칙
+// 이 파일이 원본입니다. 고친 뒤에는 Firebase 콘솔 > Firestore > 규칙 에 붙여넣고 "게시"해야 적용됩니다.
+// 구조: meta/club(클럽 설정·회칙·회비 납부), meta/public(클럽 이름, 공개),
+//       members·events·posts·ledger·presidents(항목 하나당 문서 하나),
+//       users/{uid}(승인된 계정: memberId, admin), requests/{uid}(가입 요청)
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return /databases/$(db)/documents/users/$(request.auth.uid); }
+    function approved() { return signedIn() && exists(userDoc()); }
+    function me() { return get(userDoc()).data; }
+    function admin() { return approved() && me().admin == true; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /meta/public {
+      allow read: if true;
+      // 처음 설정 때만 만들 수 있음 (meta/club 과 같은 일괄 쓰기)
+      allow create: if signedIn()
+        && getAfter(/databases/$(db)/documents/meta/club).data.owner == request.auth.uid;
+      allow update: if admin();
+    }
+    match /meta/club {
+      allow read: if approved();
+      // 처음 설정: 아직 없을 때, 자기 자신을 관리자로 만드는 users 문서와 함께 만들 때만
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && getAfter(userDoc()).data.admin == true;
+      allow update: if admin() && request.resource.data.owner == resource.data.owner;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create: if admin()
+        || (signedIn() && request.auth.uid == uid
+            && !exists(/databases/$(db)/documents/meta/club)
+            && getAfter(/databases/$(db)/documents/meta/club).data.owner == uid);
+      allow update, delete: if admin();
+    }
+    match /requests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /members/{id} {
+      allow read: if approved();
+      allow create, delete: if admin();
+      // 본인은 자기 정보를 고칠 수 있지만 직책·기수는 관리자만
+      allow update: if admin()
+        || (approved() && me().memberId == id && onlyChanged(['name','company','title','phone','email','photo']));
+    }
+    match /events/{id} {
+      allow read: if approved();
+      allow create, delete: if admin();
+      // 회원은 자기 참석 여부만
+      allow update: if admin()
+        || (approved() && onlyChanged(['att'])
+            && request.resource.data.att.diff(resource.data.att).affectedKeys().hasOnly([me().memberId]));
+    }
+    match /posts/{id} {
+      allow read: if approved();
+      // 공지는 관리자만. 일반 회원은 자기 uid를 단 글만
+      allow create: if admin()
+        || (approved() && request.resource.data.uid == request.auth.uid
+            && request.resource.data.board != 'notice');
+      allow update: if admin() || (approved() && onlyChanged(['comments']));
+      allow delete: if admin() || (approved() && resource.data.uid == request.auth.uid);
+    }
+    match /ledger/{id} {
+      allow read: if approved();
+      allow write: if admin();
+    }
+    match /presidents/{id} {
+      allow read: if approved();
+      allow write: if admin();
+    }
+  }
+}
