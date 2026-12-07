@@ -777,18 +777,19 @@ function vMember(m){
   if(!m)return header('회원','members')+'<main><div class="empty">회원을 찾을 수 없어요.</div></main>';
   const canEdit=can('members')||m.id===S.me,offices=memberOffices(m.id);
   return header(m.name,'members')+'<main><div class="prof"><span class="av big" style="margin:auto">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><h1>'+esc(m.name)+'</h1><div>'+(m.cohort?m.cohort+'기 ':'')+roleTag(m.role)+'</div></div>'+
-  '<div class="box"><div class="kv"><span>회사</span><b>'+esc(m.company||'-')+'</b><span>직함</span><div>'+esc(m.title||'-')+'</div><span>연락처</span><div>'+(m.phone?'<a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+'</a>':'-')+'</div><span>이메일</span><div>'+(m.email?esc(m.email):'-')+'</div><span>입회</span><div>'+fmtD(m.joined)+'</div></div></div>'+
+  '<div class="box"><div class="kv"><span>회사</span><b>'+esc(m.company||'-')+'</b><span>직함</span><div>'+esc(m.title||'-')+'</div><span>연락처</span><div>'+(m.phone?'<a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+'</a>':'-')+'</div><span>이메일</span><div>'+(m.email?esc(m.email):'-')+'</div><span>입회</span><div>'+(m.joined?fmtD(m.joined):'-')+'</div></div></div>'+
   (offices.length?'<h2>354-C지구 직책</h2><div class="box menu">'+offices.map(office=>
     '<a href="#district-'+office.page+'"><span>'+esc(office.role)+'</span>'+ic('chev')+'</a>').join('')+'</div>':'')+
   (canEdit?'<button class="btn full ghost" id="editMem">정보 수정</button>':'')+(can('members')&&m.id!==S.me?'<button class="btn full warn" id="delMem" style="margin-top:10px">회원 삭제</button>':'')+'</main>';
 }
-function memForm(m){m=m||{};const cs=cohorts();
-  return '<label class="f">사진<input type="file" name="photo" id="mf-photo" accept="image/*"></label><div class="two"><label class="f">이름<input name="name" id="mf-name" required value="'+esc(m.name||'')+'"></label>'+(can('members')?'<label class="f">기수<input name="cohort" id="mf-cohort" type="number" min="0" required value="'+esc(m.cohort??(cs[0]||1))+'"></label>':'')+'</div>'+
+function memForm(m){m=m||{};
+  return '<label class="f">사진<input type="file" name="photo" id="mf-photo" accept="image/*"></label><div class="two"><label class="f">이름<input name="name" id="mf-name" required value="'+esc(m.name||'')+'"></label>'+(can('members')?'<label class="f">기수<input name="cohort" id="mf-cohort" type="number" min="0" value="'+esc(m.cohort||'')+'"></label>':'')+'</div>'+
   '<div class="two"><label class="f">회사<input name="company" id="mf-company" value="'+esc(m.company||'')+'"></label><label class="f">직함<input name="title" id="mf-title" value="'+esc(m.title||'')+'"></label></div>'+
   '<label class="f">연락처<input name="phone" id="mf-phone" type="tel" value="'+esc(m.phone||'')+'"></label><label class="f">이메일<input name="email" id="mf-email" type="email" value="'+esc(m.email||'')+'"></label>'+
-  (can('members')?'<label class="f">클럽 직책<select name="role" id="mf-role">'+ROLES.map(r=>'<option'+(r===(m.role||'회원')?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'');
+  (can('members')?'<label class="f">입회일<input name="joined" type="date" value="'+esc(m.joined)+'"></label>'+
+  '<label class="f">클럽 직책<select name="role" id="mf-role">'+ROLES.map(r=>'<option'+(r===(m.role||'회원')?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'');
 }
-async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.cohort!==undefined)m.cohort=+fd.cohort||0;if(fd.role)m.role=fd.role;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
+async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.cohort!==undefined)m.cohort=+fd.cohort||0;if(fd.role)m.role=fd.role;if(fd.joined!==undefined)m.joined=fd.joined;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
 
 function vEvents(){
   const base=parseD((ui.cm||today.slice(0,7))+'-01'),Y=base.getFullYear(),Mo=base.getMonth();
@@ -1253,7 +1254,7 @@ function bind(p,id){
     liveSearch('#q','q');
     $$('[data-coh]').forEach(b=>b.onclick=()=>{ui.coh=b.dataset.coh;render()});
     on('#print',()=>{toast('인쇄 창에서 "PDF로 저장"을 고를 수 있어요');setTimeout(()=>{try{print()}catch(e){}},300)});
-    on('#addMem',()=>sheet('회원 등록',memForm(),async fd=>{S.members.push(await readMemForm(fd,{id:uid(),role:'회원',joined:today}))},'등록'));
+    on('#addMem',()=>sheet('회원 등록',memForm(),async fd=>{S.members.push(await readMemForm(fd,{id:uid(),role:'회원'}))},'등록'));
     on('#bulk',()=>sheet('엑셀로 일괄 등록','<p class="muted" style="margin-top:0">엑셀에서 이름, 기수, 회사, 직함, 연락처 순으로 다섯 열을 복사하세요. 이름을 제외한 빈 칸은 그대로 두세요.</p><label class="f">명단<textarea name="t" id="bulk-t" style="min-height:160px" placeholder="홍길동&#9;21&#9;한빛상사&#9;대표&#9;010-1234-5678" required></textarea></label><p role="alert" id="bulk-error" hidden></p>',(fd,f)=>{
       const rows=[];
       const lines=fd.t.split(/\r?\n/);
