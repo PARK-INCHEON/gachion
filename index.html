@@ -21,8 +21,9 @@
    TYPE IBM Plex Sans KR 700 제목 + 400 본문
    LAYOUT 폰 앱 한 열, 하단 탭 5개. 넓은 화면은 가운데 480px */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#101614);--soft:light-dark(#f2f5f3,#18211e);--line:light-dark(#dfe6e2,#2a3632);--ink:light-dark(#14201c,#e9f0ec);--sub:light-dark(#5b6b65,#9db0a8);--club:#0f5b4a;--pri:light-dark(var(--club),color-mix(in srgb,var(--club) 45%,#fff));--priInk:light-dark(#fff,#08140f);--acc:#ffc93c;--red:light-dark(#c4372c,#ff8a7f);--outer:light-dark(#e7ece9,#0a0f0d)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+[data-theme=system]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--outer);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -49,7 +50,7 @@ h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:no
 .cover .logo{width:46px;height:46px;border-radius:12px;background:#fff;color:var(--club);display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;position:relative;z-index:1}
 .cover .logo img{width:100%;height:100%;object-fit:cover}
 .cover .sub{font-size:14px;opacity:.85;margin-top:12px}
-.cover h1{font-size:28px;line-height:1.15;margin:2px 0 14px;letter-spacing:-.03em;position:relative;z-index:1}
+.cover h1{font-size:28px;line-height:1.15;margin:2px 0 14px;letter-spacing:-.03em;position:relative;z-index:1;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
 .stats a{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;color:#fff;text-decoration:none}
 .stats b{display:block;font-size:18px;white-space:nowrap}
@@ -149,11 +150,23 @@ h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:no
 label.f{display:block;margin-bottom:14px;font-size:14px;font-weight:500}
 label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:var(--bg)}
 label.f textarea{min-height:100px;resize:vertical}
+.design-preview{background:var(--bg);color:var(--ink);padding:0 16px 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.design-preview .cover{margin:0 -16px;padding-top:16px}
+.design-preview .cover h3{position:relative;font-size:22px;margin:8px 0 12px;overflow-wrap:anywhere}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[hidden]{display:none}
+.cover .logo.district-logo{width:min(240px,100%);height:48px;padding:5px 8px}
+.cover .district-logo img{object-fit:contain}
+.club-facts{margin:12px 0 16px}
+.source-logo{display:block;width:min(300px,100%);height:auto;background:#fff;padding:8px;border-radius:10px}
+.source-actions{margin-top:12px}
+.club-intro{white-space:pre-wrap;overflow-wrap:anywhere}
+.account{padding:12px 0;border-bottom:1px solid var(--line)}
+.account:last-child{border-bottom:0}
+.account summary{cursor:pointer;overflow-wrap:anywhere}
+.account form{margin-top:12px}
+.account fieldset{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.colors input{display:none}
-.colors label span{display:block;width:34px;height:34px;border-radius:10px;cursor:pointer;border:3px solid transparent}
-.colors input:checked+span{border-color:var(--ink)}
 .toggle{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:14px}
 .toggle input{width:20px;height:20px;accent-color:var(--pri)}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -208,7 +221,26 @@ const KEY='club-app-v2';
 const ROLES=['회장','직전회장','제1부회장','제2부회장','제3부회장','총무','재무','이사','라이온테이머','테일트위스터','고문','회원'];
 const OFFICERS=['직전회장','제1부회장','제2부회장','제3부회장','총무','재무'];
 const BOARDS={notice:'공지',free:'자유',family:'경조사',photo:'사진첩'};
-const COLORS=['#0f5b4a','#1d3f8f','#8f1d2c','#6b4a12','#3f3d9e','#0e6a7a','#2b2b2b','#7a1d6b'];
+const COLORS={'#0f5b4a':'녹색','#1d3f8f':'남색','#8f1d2c':'와인색','#6b4a12':'갈색','#3f3d9e':'보라색','#0e6a7a':'청록색','#2b2b2b':'차콜','#7a1d6b':'자주색'};
+const THEMES={system:'기기 설정 따르기',light:'밝은 화면',dark:'어두운 화면'};
+const BASE_COLOR='#0f5b4a';
+const DISTRICT_LOGO='lions354c-logo.png';
+const DABO={name:'다보 라이온스',sub:'국제라이온스협회 354-C지구',founded:'1984-04-13',sponsor:'동보',source:'https://lions354c.com/branch/club_list.php'};
+const DISTRICT_NOTICES=[
+  {id:'354c-33257',title:'2026–2027 제1차 신입회원 오리엔테이션 안내',date:'2026-11-30',
+    url:'https://lions354c.com/community/notice.php?type=view&uid=33257',
+    summary:'354-C지구 신입회원 오리엔테이션 안내입니다. 대상과 세부 내용은 지구 공지에서 확인할 수 있어요.'},
+  {id:'354c-33249',title:'354-C지구 총재 뉴스레터 제8호',date:'2026-11-23',
+    url:'https://www.lions354c.com/community/notice.php?type=view&uid=33249',
+    summary:'354-C지구 총재의 11월 소식입니다. 뉴스레터 전체 내용은 원문에서 확인할 수 있어요.'},
+];
+const sourceLink=(url,label='원문 보기')=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+const emptyClub=name=>({name,short:'',sub:'',founded:'',sponsor:'',intro:'',fee:null,logo:'',color:BASE_COLOR,cohortLabel:'기'});
+const colorOf=club=>/^#[0-9a-f]{6}$/i.test(club.color)?club.color:BASE_COLOR;
+const themeOf=club=>Object.hasOwn(THEMES,club.theme)?club.theme:'system';
+const selectOptions=(values,current)=>Object.entries(values).map(([value,label])=>
+  '<option value="'+esc(value)+'"'+(value===current?' selected':'')+'>'+esc(label)+'</option>').join('');
+
 
 function seed(){
   const fam='김이박최정강조윤장임한오서신권황안송류홍전고문양손배백허유남심노하곽성차주우구민';const giv=['민준','서연','도윤','하은','지호','수아','현우','지민','태현','예린','성호','은비','재훈','다은','상철','유나','건우','나래','동훈','지수','영석','미경','정우','혜진','기훈','소영','병철','은정','승민','가영','종호','명숙','진우','경희','대현','순자','용수','미정','광수','현정'];
@@ -289,13 +321,54 @@ const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S));return 
 const M=(id)=>S.members.find(m=>m.id===id);
 const ME=()=>M(S.me)||{name:(ACC&&ACC.name)||'나',id:S.me};
 const isAdmin=()=>S.admin;
+const GRADES={member:'회원',staff:'운영진',admin:'관리자'};
+const PERMISSIONS={members:'회원수첩 관리',events:'일정 관리',posts:'공지·게시판 관리',finance:'회비·결산 관리',records:'회칙·역대 회장 관리'};
+const accountGrade=u=>u.admin?'admin':u.grade==='staff'?'staff':'member';
+const gradeAllows=(grade,key)=>(S.club.roleDefaults?.[grade]?.[key]??(grade==='admin'))===true;
+function can(key,account=ACC){
+  if(!account)return !!S.admin;
+  const grade=accountGrade(account);
+  return Boolean(account.uid&&account.uid===S.owner)||(account.overrides?.[key]??gradeAllows(grade,key))===true;
+}
+function demoAccounts(){
+  return S.demoAccounts??=[
+    {uid:'demo-admin',name:ME().name,memberId:S.me,admin:true},
+    {uid:'demo-staff',name:'가상 운영진',grade:'staff',admin:false},
+    {uid:'demo-member',name:'가상 회원',grade:'member',admin:false},
+  ];
+}
 const cohorts=()=>[...new Set(S.members.map(m=>m.cohort).filter(Boolean))].sort((a,b)=>b-a);
 const phImg=(k)=>{const c={'#ph1':['#0f5b4a','#3fb08a','단체 사진'],'#ph2':['#0e6a7a','#3f9ad1','정화 활동'],'#ph3':['#6b4a12','#c99a3c','기념 촬영']}[k];return c?'<div class="ph" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+c[2]+'<br>(예시)</div>':'<img src="'+esc(k)+'" alt="">'};
 
 const app=document.getElementById('app');
 let ui={coh:'all',q:'',board:'all',cm:null,sel:today,ecoh:'all',dueAll:false};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
-function applyColor(){document.documentElement.style.setProperty('--club',S.club.color);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.club.color;document.title=S.club.short||S.club.name}
+function applyDesign(node,club){
+  node.style.setProperty('--club',colorOf(club));
+  node.dataset.theme=themeOf(club);
+}
+function applyBrand(club){
+  applyDesign(document.documentElement,club);
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.content=colorOf(club);
+  document.title=club.short||club.name;
+}
+async function saveClubFields(changes){
+  if(!isAdmin())throw new Error('관리자만 저장할 수 있어요');
+  if(DEMO){
+    const previous=S.club;
+    S.club={...previous,...changes};
+    if(save())return true;
+    S.club=previous;
+    return false;
+  }
+  const fields=Object.fromEntries(Object.entries(changes).map(([key,value])=>['club.'+key,value]));
+  const batch=F.writeBatch(db);
+  batch.update(F.doc(db,'meta','club'),fields);
+  if(Object.hasOwn(changes,'name'))batch.set(F.doc(db,'meta','public'),{name:changes.name},{merge:true});
+  await batch.commit();
+  return true;
+}
 
 function sheet(title,html,onSubmit,label){
   const bg=document.createElement('div');bg.className='sheetbg';
@@ -310,20 +383,35 @@ function resizeImg(file,max=760){return new Promise((res,rej)=>{const fr=new Fil
 
 function evRow(e){
   const d=parseD(e.date),my=e.att[S.me],yes=Object.values(e.att).filter(v=>v==='yes').length,past=e.date<today;
-  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span></div><div style="min-width:0"><div class="t">'+(e.cohort?'<span class="tag">'+e.cohort+'기</span>':'')+esc(e.title)+'</div><div class="m">'+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+(isAdmin()?' · <a href="#" data-evdel="'+e.id+'">삭제</a>':'')+'</div></div>'+
+  return '<div class="ev"><div class="day"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 ('+WD[d.getDay()]+')</span></div><div style="min-width:0"><div class="t">'+(e.cohort?'<span class="tag">'+e.cohort+'기</span>':'')+esc(e.title)+'</div><div class="m">'+esc(e.time)+' · '+esc(e.place)+'</div><div class="m">참석 '+yes+'명'+(past?' · 지난 일정':'')+(can('events')?' · <a href="#" data-evdel="'+e.id+'">삭제</a>':'')+'</div></div>'+
   (!past?'<div class="rsvp" data-e="'+e.id+'"><button type="button" data-v="yes" class="'+(my==='yes'?'yes':'')+'">참석</button><button type="button" data-v="no" class="'+(my==='no'?'no':'')+'">불참</button></div>':'<span></span>')+'</div>';
 }
 const roleTag=(r)=>r==='회원'?'':'<span class="role'+(r==='고문'?' p':r==='회장'?'':' s')+'">'+esc(r)+'</span>';
 const memRow=(m)=>'<a class="row" href="#m-'+m.id+'"><span class="av">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><div class="n"><b>'+esc(m.name)+'</b>'+roleTag(m.role)+(m.id===S.me?' <span class="muted">(나)</span>':'')+'<div>'+(m.cohort?m.cohort+'기 · ':'')+esc([m.company,m.title].filter(Boolean).join(' '))+'</div></div></a>';
 const postRow=(p)=>'<a class="post" href="#p-'+p.id+'"><span class="tag'+(p.board==='family'?' fam':'')+'">'+BOARDS[p.board]+(p.cohort?' · '+p.cohort+'기':'')+'</span>'+(p.pin?'<span class="tag">고정</span>':'')+'<b>'+esc(p.title)+'</b><p>'+esc(p.body)+'</p><span class="m">'+esc(p.author)+' · '+ago(p.at)+(p.comments.length?' · 댓글 '+p.comments.length:'')+'</span></a>';
 
-function vHome(){
-  const c=S.club,up=S.events.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)),n=up[0];
+const upcomingEvents=()=>S.events.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+function homeCover(club,next,heading='h1'){
   const paid=(S.dues[ym]||[]).length,tot=S.members.length;
+  const date=next?parseD(next.date):null;
+  const districtLogo=club.logo===DISTRICT_LOGO;
+  return '<section class="cover"><div class="logo'+(districtLogo?' district-logo':'')+'">'+
+    (club.logo?'<img src="'+esc(club.logo)+'" alt="'+(districtLogo?'국제라이온스협회 354-C지구':'')+'">':ini(club.short||club.name))+'</div>'+
+    (club.sub?'<div class="sub">'+esc(club.sub)+'</div>':'')+'<'+heading+'>'+esc(club.name)+'</'+heading+'>'+
+    (club.showStats===false?'':'<div class="stats"><a href="#members"><b>'+tot+'명</b><span>회원 · '+cohorts().length+'개 기수</span></a><a href="#events"><b>'+
+    (date?(date.getMonth()+1)+'/'+date.getDate():'없음')+'</b><span>다음 일정</span></a><a href="#money"><b>'+
+    (tot?Math.round(paid/tot*100):0)+'%</b><span>'+(+ym.slice(5))+'월 회비 납부</span></a></div>')+'</section>';
+}
+function homeShortcuts(){
+  return '<div class="quick"><a href="#members">'+ic('book')+'회원수첩</a><a href="#board-family">'+ic('heart')+'경조사</a><a href="#board-photo">'+ic('photo')+'사진첩</a><a href="#money">'+ic('won')+'회비</a></div>';
+}
+function vHome(){
+  const c=S.club,up=upcomingEvents(),n=up[0];
   const ns=S.posts.filter(p=>p.board==='notice'||p.board==='family').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at.localeCompare(a.at)).slice(0,3);
-  return '<main><section class="cover"><div class="logo">'+(c.logo?'<img src="'+esc(c.logo)+'" alt="">':ini(c.short||c.name))+'</div><div class="sub">'+esc(c.sub)+'</div><h1>'+esc(c.name)+'</h1>'+
-  '<div class="stats"><a href="#members"><b>'+tot+'명</b><span>회원 · '+cohorts().length+'개 기수</span></a><a href="#events"><b>'+(n?(parseD(n.date).getMonth()+1)+'/'+parseD(n.date).getDate():'없음')+'</b><span>다음 일정</span></a><a href="#money"><b>'+(tot?Math.round(paid/tot*100):0)+'%</b><span>'+(+ym.slice(5))+'월 회비 납부</span></a></div></section>'+
-  '<div class="quick"><a href="#members">'+ic('book')+'회원수첩</a><a href="#board-family">'+ic('heart')+'경조사</a><a href="#board-photo">'+ic('photo')+'사진첩</a><a href="#money">'+ic('won')+'회비</a></div>'+
+  return '<main>'+homeCover(c,n)+(c.showShortcuts!==false?homeShortcuts():'')+
+  (c.intro?'<p class="muted club-intro">'+esc(c.intro)+'</p>':'')+
+  (c.founded||c.sponsor?'<p class="muted club-facts">'+
+    [c.founded?'창립 '+esc(c.founded.replaceAll('-','. ')):'',c.sponsor?'스폰서 클럽 '+esc(c.sponsor):''].filter(Boolean).join(' · ')+'</p>':'')+
   '<h2>다가오는 일정 <a href="#events">전체 보기</a></h2><div class="box">'+(up.slice(0,3).map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div>'+
   '<h2>공지·경조사 <a href="#board">게시판</a></h2><div class="box">'+(ns.map(postRow).join('')||'<p class="muted">새 글이 없어요.</p>')+'</div></main>';
 }
@@ -340,24 +428,24 @@ function vMembers(){
   return header('회원수첩',null,'<button class="ib" id="print" aria-label="명부 인쇄" title="명부 인쇄·PDF">'+ic('print')+'</button>')+'<main>'+
   '<input class="search" id="q" type="search" placeholder="이름, 회사, 직책, 연락처로 검색" value="'+esc(ui.q)+'">'+
   '<div class="chips">'+[['all','전체'],['off','임원'],...cs.map(c=>[String(c),c+'기'])].map(([k,l])=>'<button data-coh="'+k+'" class="'+(String(ui.coh)===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
-  (isAdmin()?'<div class="btns noprint"><button class="btn sm ghost" id="addMem">회원 등록</button><button class="btn sm ghost" id="bulk">엑셀로 일괄 등록</button></div>':'')+
+  (can('members')?'<div class="btns noprint"><button class="btn sm ghost" id="addMem">회원 등록</button><button class="btn sm ghost" id="bulk">엑셀로 일괄 등록</button></div>':'')+
   '<p class="muted" style="margin:0 0 4px">'+list.length+'명</p>'+body+'</main>';
 }
 
 function vMember(m){
   if(!m)return header('회원','members')+'<main><div class="empty">회원을 찾을 수 없어요.</div></main>';
-  const can=isAdmin()||m.id===S.me;
+  const canEdit=can('members')||m.id===S.me;
   return header(m.name,'members')+'<main><div class="prof"><span class="av big" style="margin:auto">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="">':ini(m.name))+'</span><h1>'+esc(m.name)+'</h1><div>'+(m.cohort?m.cohort+'기 ':'')+roleTag(m.role)+'</div></div>'+
   '<div class="box"><div class="kv"><span>회사</span><b>'+esc(m.company||'-')+'</b><span>직함</span><div>'+esc(m.title||'-')+'</div><span>연락처</span><div>'+(m.phone?'<a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+'</a>':'-')+'</div><span>이메일</span><div>'+(m.email?esc(m.email):'-')+'</div><span>입회</span><div>'+fmtD(m.joined)+'</div></div></div>'+
-  (can?'<button class="btn full ghost" id="editMem">정보 수정</button>':'')+(isAdmin()&&m.id!==S.me?'<button class="btn full warn" id="delMem" style="margin-top:10px">회원 삭제</button>':'')+'</main>';
+  (canEdit?'<button class="btn full ghost" id="editMem">정보 수정</button>':'')+(can('members')&&m.id!==S.me?'<button class="btn full warn" id="delMem" style="margin-top:10px">회원 삭제</button>':'')+'</main>';
 }
 function memForm(m){m=m||{};const cs=cohorts();
-  return '<label class="f">사진<input type="file" name="photo" id="mf-photo" accept="image/*"></label><div class="two"><label class="f">이름<input name="name" id="mf-name" required value="'+esc(m.name||'')+'"></label><label class="f">기수<input name="cohort" id="mf-cohort" type="number" min="0" required value="'+esc(m.cohort??(cs[0]||1))+'"></label></div>'+
+  return '<label class="f">사진<input type="file" name="photo" id="mf-photo" accept="image/*"></label><div class="two"><label class="f">이름<input name="name" id="mf-name" required value="'+esc(m.name||'')+'"></label>'+(can('members')?'<label class="f">기수<input name="cohort" id="mf-cohort" type="number" min="0" required value="'+esc(m.cohort??(cs[0]||1))+'"></label>':'')+'</div>'+
   '<div class="two"><label class="f">회사<input name="company" id="mf-company" value="'+esc(m.company||'')+'"></label><label class="f">직함<input name="title" id="mf-title" value="'+esc(m.title||'')+'"></label></div>'+
   '<label class="f">연락처<input name="phone" id="mf-phone" type="tel" value="'+esc(m.phone||'')+'"></label><label class="f">이메일<input name="email" id="mf-email" type="email" value="'+esc(m.email||'')+'"></label>'+
-  (isAdmin()?'<label class="f">클럽 직책<select name="role" id="mf-role">'+ROLES.map(r=>'<option'+(r===(m.role||'회원')?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'');
+  (can('members')?'<label class="f">클럽 직책<select name="role" id="mf-role">'+ROLES.map(r=>'<option'+(r===(m.role||'회원')?' selected':'')+'>'+r+'</option>').join('')+'</select></label>':'');
 }
-async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),cohort:+fd.cohort||0,company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.role)m.role=fd.role;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
+async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.cohort!==undefined)m.cohort=+fd.cohort||0;if(fd.role)m.role=fd.role;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
 
 function vEvents(){
   const base=parseD((ui.cm||today.slice(0,7))+'-01'),Y=base.getFullYear(),Mo=base.getMonth();
@@ -372,7 +460,7 @@ function vEvents(){
   '<div class="calhead"><button class="ib" data-mon="-1" aria-label="이전 달">'+ic('back')+'</button><b>'+Y+'년 '+(Mo+1)+'월</b><button class="ib" data-mon="1" aria-label="다음 달">'+ic('chev')+'</button></div><div class="cal">'+cells+'</div>'+
   '<h2>'+fmtD(ui.sel)+'</h2><div class="box">'+(sel.map(evRow).join('')||'<p class="muted">이 날은 일정이 없어요.</p>')+'</div>'+
   '<h2>다가오는 일정</h2><div class="box">'+(up.map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div>'+
-  (past.length?'<h2>지난 일정</h2><div class="box">'+past.map(evRow).join('')+'</div>':'')+'</main>'+(isAdmin()?'<button class="fab" id="fab" aria-label="일정 추가">'+ic('plus')+'</button>':'');
+  (past.length?'<h2>지난 일정</h2><div class="box">'+past.map(evRow).join('')+'</div>':'')+'</main>'+(can('events')?'<button class="fab" id="fab" aria-label="일정 추가">'+ic('plus')+'</button>':'');
 }
 
 function vBoard(){
@@ -386,19 +474,20 @@ function vBoard(){
 
 function vPost(p){
   if(!p)return header('게시글','board')+'<main><div class="empty">글을 찾을 수 없어요.</div></main>';
-  const can=isAdmin()||(ACC&&p.uid===ACC.uid)||(DEMO&&p.author===ME().name);
+  const canEdit=can('posts')||(ACC&&p.uid===ACC.uid)||(DEMO&&p.author===ME().name);
   return header(BOARDS[p.board],'board')+'<main class="article"><span class="tag'+(p.board==='family'?' fam':'')+'">'+BOARDS[p.board]+(p.cohort?' · '+p.cohort+'기':'')+'</span><h1>'+esc(p.title)+'</h1><div class="muted">'+esc(p.author)+' · '+fmtD(p.at)+'</div>'+
-  '<div class="body">'+esc(p.body)+'</div>'+p.photos.map(x=>x.startsWith('#')?'<div style="aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin-bottom:8px">'+phImg(x)+'</div>':'<img src="'+esc(x)+'" alt="">').join('')+
-  (can?'<div class="btns" style="margin-top:12px"><button class="btn sm ghost" id="delPost">글 삭제</button>'+(isAdmin()?'<button class="btn sm ghost" id="pinPost">'+(p.pin?'고정 해제':'맨 위 고정')+'</button>':'')+'</div>':'')+
+  '<div class="body">'+esc(p.body)+'</div>'+
+  (DISTRICT_NOTICES.some(item=>item.url===p.sourceUrl)?'<p class="muted">'+sourceLink(p.sourceUrl,'354-C지구 원문 보기')+'</p>':'')+p.photos.map(x=>x.startsWith('#')?'<div style="aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin-bottom:8px">'+phImg(x)+'</div>':'<img src="'+esc(x)+'" alt="">').join('')+
+  (canEdit?'<div class="btns" style="margin-top:12px"><button class="btn sm ghost" id="delPost">글 삭제</button>'+(can('posts')?'<button class="btn sm ghost" id="pinPost">'+(p.pin?'고정 해제':'맨 위 고정')+'</button>':'')+'</div>':'')+
   '<h2>댓글 '+p.comments.length+'</h2>'+p.comments.map(c=>'<div class="cmt"><b>'+esc(c.a)+'</b>'+esc(c.t)+' <span class="muted">'+ago(c.at)+'</span></div>').join('')+
   '<form class="cmtform" id="cmt"><input name="t" id="cmt-t" placeholder="댓글 달기" required><button class="btn sm" type="submit">등록</button></form></main>';
 }
 
 function vMore(){
   const me=ME();
-  return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()?'<span class="adm">관리자</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
+  return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()||ACC&&accountGrade(ACC)==='staff'?'<span class="adm">'+(isAdmin()?'관리자':'운영진')+'</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
   '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a></div>'+
-  '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()&&!DEMO?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 관리</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>클럽 설정·백업</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
+  '<h2>앱</h2><div class="box menu"><a href="#install">'+ic('down')+'<span>폰에 설치하기</span></a>'+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
   '<p class="note">'+esc(S.club.name)+(DEMO?' · 체험 모드: 이 기기에만 저장돼요.':' · 회원 전용 · 모든 기기에서 함께 보여요.')+'</p></main>';
 }
 
@@ -412,14 +501,14 @@ function vMoney(){
   const show=(ui.dueAll?mem:mem.filter(m=>!paid.includes(m.id))).slice().sort((a,b)=>b.cohort-a.cohort);
   return header('회비·결산','more')+'<main><div class="money"><div class="big"><span>현재 잔액</span><b>'+won(inS-outS)+'</b></div><div><span>'+year+'년 수입</span><b class="amt in">'+won(yi)+'</b></div><div><span>'+year+'년 지출</span><b class="amt out">'+won(yo)+'</b></div></div>'+
   '<h2>'+year+'년 결산 <small>올해 수지 '+(yi-yo>=0?'+':'')+won(yi-yo)+'</small></h2><div class="box" style="padding:10px 14px"><div class="legend"><span><i style="background:var(--pri)"></i>수입</span><span><i style="background:var(--red)"></i>지출</span></div>'+(mon.map(([m,i,o])=>'<div class="mbar"><span>'+m+'월</span><div style="background:var(--pri);width:'+Math.max(i?2:0,i/mx*100)+'%"></div><div style="background:var(--red);width:'+Math.max(o?2:0,o/mx*100)+'%"></div></div>').join('')||'<p class="muted">올해 기록이 없어요.</p>')+'</div>'+
-  '<h2>'+(+ym.slice(5))+'월 회비 <small>'+paid.length+' / '+mem.length+'명 · '+won(S.club.fee)+'</small></h2><div class="bar"><i style="width:'+(mem.length?paid.length/mem.length*100:0)+'%"></i></div>'+
+  '<h2>'+(+ym.slice(5))+'월 회비 <small>'+paid.length+' / '+mem.length+'명 · '+(S.club.fee==null?'회비 미설정':won(S.club.fee))+'</small></h2><div class="bar"><i style="width:'+(mem.length?paid.length/mem.length*100:0)+'%"></i></div>'+
   '<details class="box" style="padding:10px 14px"><summary class="muted" style="cursor:pointer">기수별 납부 현황</summary>'+byC.map(([c,p,t])=>'<div class="mbar" style="grid-template-columns:40px 1fr 56px"><span>'+c+'기</span><div class="track"><i style="width:'+(t?p/t*100:0)+'%"></i></div><span style="text-align:right">'+p+'/'+t+'</span></div>').join('')+'</details>'+
   '<div class="chips" style="margin-bottom:6px"><button data-due="0" class="'+(ui.dueAll?'':'on')+'">미납자 '+(mem.length-paid.length)+'명</button><button data-due="1" class="'+(ui.dueAll?'on':'')+'">전체 '+mem.length+'명</button></div>'+
-  '<div class="box">'+(show.map(m=>'<div class="row"><span class="av">'+ini(m.name)+'</span><div class="n"><b>'+esc(m.name)+'</b><div>'+m.cohort+'기</div></div>'+(isAdmin()?'<button class="paid'+(paid.includes(m.id)?' on':'')+'" data-paid="'+m.id+'">'+(paid.includes(m.id)?'납부 완료':'미납')+'</button>':'<span class="muted">'+(paid.includes(m.id)?'납부':'미납')+'</span>')+'</div>').join('')||'<p class="muted">모두 납부했어요.</p>')+'</div>'+
-  '<h2>입출금 내역</h2><div class="box">'+([...S.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>'<div class="row"><div class="n"><b style="font-weight:500">'+esc(l.memo)+'</b><div>'+fmtD(l.date)+'</div></div><span class="amt '+l.type+'">'+(l.type==='in'?'+':'-')+won(l.amount)+'</span></div>').join('')||'<p class="muted">기록이 없어요.</p>')+'</div></main>'+(isAdmin()?'<button class="fab" id="fab" aria-label="입출금 기록">'+ic('plus')+'</button>':'');
+  '<div class="box">'+(show.map(m=>'<div class="row"><span class="av">'+ini(m.name)+'</span><div class="n"><b>'+esc(m.name)+'</b><div>'+m.cohort+'기</div></div>'+(can('finance')?'<button class="paid'+(paid.includes(m.id)?' on':'')+'" data-paid="'+m.id+'">'+(paid.includes(m.id)?'납부 완료':'미납')+'</button>':'<span class="muted">'+(paid.includes(m.id)?'납부':'미납')+'</span>')+'</div>').join('')||'<p class="muted">모두 납부했어요.</p>')+'</div>'+
+  '<h2>입출금 내역</h2><div class="box">'+([...S.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>'<div class="row"><div class="n"><b style="font-weight:500">'+esc(l.memo)+'</b><div>'+fmtD(l.date)+'</div></div><span class="amt '+l.type+'">'+(l.type==='in'?'+':'-')+won(l.amount)+'</span></div>').join('')||'<p class="muted">기록이 없어요.</p>')+'</div></main>'+(can('finance')?'<button class="fab" id="fab" aria-label="입출금 기록">'+ic('plus')+'</button>':'');
 }
 
-function vRules(){return header('회칙','more')+'<main><div class="greet"><p style="margin:0">'+esc(S.rules)+'</p></div>'+(isAdmin()?'<button class="btn full ghost" id="editRules">회칙 수정</button>':'')+'</main>'}
+function vRules(){return header('회칙','more')+'<main><div class="greet"><p style="margin:0">'+esc(S.rules||'등록된 회칙이 없어요.')+'</p></div>'+(can('records')?'<button class="btn full ghost" id="editRules">회칙 수정</button>':'')+'</main>'}
 function vOrg(){
   const by=(r)=>S.members.filter(m=>m.role===r);
   const nd=(m,top)=>'<a class="nd'+(top?' hd':'')+'" href="#m-'+m.id+'"><span>'+esc(m.role)+'</span><b>'+esc(m.name)+'</b></a>';
@@ -428,23 +517,179 @@ function vOrg(){
   (adv.length?'<h2>고문</h2><div class="box">'+adv.map(memRow).join('')+'</div>':'')+
   '<p class="muted">직책은 회원수첩에서 회원을 누른 뒤 "정보 수정"에서 바꿀 수 있어요.</p></main>';
 }
-function vPresidents(){return header('역대 회장','more')+'<main>'+(S.presidents.map(p=>'<div class="greet"><b>제'+esc(p.cohort)+'대 회장 '+esc(p.name)+'</b> <span class="muted">'+esc(p.term)+'</span>'+(p.greeting?'<p>'+esc(p.greeting)+'</p>':'')+(isAdmin()?'<div><button class="btn sm ghost" data-pdel="'+p.id+'" style="margin-top:8px">삭제</button></div>':'')+'</div>').join('')||'<div class="empty">등록된 회장이 없어요.</div>')+'</main>'+(isAdmin()?'<button class="fab" id="fab" aria-label="회장 추가">'+ic('plus')+'</button>':'')}
+function vPresidents(){return header('역대 회장','more')+'<main>'+(S.presidents.map(p=>'<div class="greet"><b>제'+esc(p.cohort)+'대 회장 '+esc(p.name)+'</b> <span class="muted">'+esc(p.term)+'</span>'+(p.greeting?'<p>'+esc(p.greeting)+'</p>':'')+(can('records')?'<div><button class="btn sm ghost" data-pdel="'+p.id+'" style="margin-top:8px">삭제</button></div>':'')+'</div>').join('')||'<div class="empty">등록된 회장이 없어요.</div>')+'</main>'+(can('records')?'<button class="fab" id="fab" aria-label="회장 추가">'+ic('plus')+'</button>':'')}
 function vInstall(){return header('폰에 설치하기','more')+'<main><div class="greet"><b>아이폰</b><p>Safari로 이 주소를 열고 아래 공유 버튼 → "홈 화면에 추가"를 누르세요.</p></div><div class="greet"><b>안드로이드</b><p>Chrome으로 열고 오른쪽 위 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.</p></div>'+(window.__inst?'<button class="btn full" id="installBtn">지금 설치하기</button>':'')+'</main>'}
-function vSettings(){const c=S.club;
-  return header('클럽 설정·백업','more')+'<main><form id="setf"><label class="f">클럽 이름<input name="name" id="s-name" required value="'+esc(c.name)+'"></label><div class="two"><label class="f">짧은 이름<input name="short" id="s-short" maxlength="12" value="'+esc(c.short)+'"></label><label class="f">월 회비(원)<input name="fee" id="s-fee" type="number" min="0" step="1000" value="'+c.fee+'"></label></div>'+
-  '<label class="f">부제 (지구·소속 등)<input name="sub" id="s-sub" value="'+esc(c.sub)+'"></label><label class="f">소개<textarea name="intro" id="s-intro">'+esc(c.intro)+'</textarea></label><label class="f">로고 이미지<input type="file" name="logo" id="s-logo" accept="image/*"></label>'+
-  '<div style="font-size:14px;font-weight:500;margin-bottom:14px">대표 색<div class="colors">'+COLORS.map(x=>'<label><input type="radio" name="color" value="'+x+'"'+(x===c.color?' checked':'')+'><span style="background:'+x+'"></span></label>').join('')+'</div></div><button class="btn full" type="submit">저장</button></form>'+
-  '<h2>데이터</h2><div class="btns"><button class="btn sm ghost" id="export">백업 파일 받기</button><label class="btn sm ghost">백업 불러오기<input type="file" id="import" accept=".json" hidden></label></div><button class="btn full warn" id="reset">전체 데이터 비우기 (내 회원 정보만 남김)</button><p class="muted">예시 데이터를 지우고 실제 명부로 시작할 때 쓰세요. 지우기 전에 백업 파일을 받아 두세요.</p></main>'}
+function vSettings(id){
+  const c=S.club;
+  if(!isAdmin())return header('관리자 설정','more')+'<main><div class="empty">관리자만 볼 수 있어요.</div></main>';
+  if(id==='basic')return header('클럽 기본정보','settings')+'<main><p class="muted">클럽 이름만 먼저 입력하고 나머지는 나중에 채울 수 있어요.</p>'+
+    '<form id="club-basic"><label class="f">클럽 이름<input name="name" required maxlength="60" value="'+esc(c.name)+'"></label>'+
+    '<label class="f">짧은 이름<input name="short" maxlength="12" value="'+esc(c.short)+'"></label>'+
+    '<label class="f">지구·소속<input name="sub" maxlength="80" value="'+esc(c.sub)+'"></label>'+
+    '<label class="f">창립일<input name="founded" type="date" value="'+esc(c.founded)+'"></label>'+
+    '<label class="f">스폰서 클럽<input name="sponsor" maxlength="60" value="'+esc(c.sponsor)+'"></label>'+
+    '<label class="f">월 회비 (원)<input name="fee" type="number" min="0" step="1" value="'+esc(c.fee)+'"></label>'+
+    '<label class="f">클럽 소개<textarea name="intro" maxlength="1000">'+esc(c.intro)+'</textarea></label>'+
+    '<div class="btns"><button class="btn sm ghost" id="fill-dabo" type="button">공식 기본정보 채우기</button>'+
+    sourceLink(DABO.source,'354-C 클럽 소개')+'</div>'+
+    '<button class="btn full" type="submit">기본정보 저장</button></form></main>';
+  if(id==='design'){
+    const colors={...COLORS};
+    if(!Object.hasOwn(colors,colorOf(c)))colors[colorOf(c)]='현재 대표색';
+    return header('화면 디자인','settings')+'<main><form id="club-design">'+
+      '<label class="f">대표색<select name="color">'+selectOptions(colors,colorOf(c))+'</select></label>'+
+      '<label class="f">화면 밝기<select name="theme">'+selectOptions(THEMES,themeOf(c))+'</select></label>'+
+      '<label class="f">로고 이미지<input type="file" name="logo" accept="image/*"></label>'+
+      '<div class="btns"><button class="btn sm ghost" type="button" id="district-logo">354-C지구 로고 선택</button>'+
+      '<button class="btn sm ghost" id="remove-logo" type="button"'+(c.logo?'':' hidden')+'>로고 제거</button></div>'+
+      '<label class="toggle"><input type="checkbox" name="showStats"'+(c.showStats!==false?' checked':'')+'> 홈 요약 표시</label>'+
+      '<label class="toggle"><input type="checkbox" name="showShortcuts"'+(c.showShortcuts!==false?' checked':'')+'> 홈 바로가기 표시</label>'+
+      '<h2>홈 미리보기</h2><div class="design-preview" id="design-preview"></div>'+
+      '<button class="btn full" type="submit">화면 디자인 저장</button></form></main>';
+  }
+  if(id==='sources')return vDistrictSources();
+  if(id==='data'&&!Object.keys(PERMISSIONS).every(key=>can(key)))return header('데이터·백업','settings')+
+    '<main><div class="empty">전체 데이터 관리 권한이 필요해요.</div></main>';
+  if(id==='data')return header('데이터·백업','settings')+'<main><div class="btns"><button class="btn sm ghost" id="export">백업 파일 받기</button><label class="btn sm ghost">백업 불러오기<input type="file" id="import" accept=".json" hidden></label></div>'+
+    '<button class="btn full warn" id="reset">전체 데이터 비우기 (내 회원 정보만 남김)</button><p class="muted">지우기 전에 백업 파일을 받아 두세요.</p></main>';
+  return header('관리자 설정','more')+'<main><div class="box menu">'+
+    '<a href="#settings-basic">'+ic('org')+'<span>클럽 기본정보</span>'+ic('chev')+'</a>'+
+    '<a href="#settings-design">'+ic('gear')+'<span>화면 디자인</span>'+ic('chev')+'</a>'+
+    '<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+ic('chev')+'</a>'+
+    '<a href="#settings-sources">'+ic('book')+'<span>354-C지구 자료</span>'+ic('chev')+'</a>'+
+    '<a href="#settings-data">'+ic('down')+'<span>데이터·백업</span>'+ic('chev')+'</a></div></main>';
+}
+function vDistrictSources(){
+  return header('354-C지구 자료','settings')+'<main>'+
+    '<h2>다보 클럽 기본정보</h2><div class="greet"><b>354-C지구</b><p>1984년 4월 13일 창립 · 스폰서 클럽 동보</p>'+
+    '<p>'+sourceLink(DABO.source,'클럽 소개 원문')+'</p><div class="source-actions"><a class="btn sm ghost" href="#settings-basic">클럽 기본정보 열기</a></div></div>'+
+    '<h2>354-C지구 로고</h2><div class="greet"><img class="source-logo" src="'+DISTRICT_LOGO+'" alt="국제라이온스협회 354-C지구 로고">'+
+    '<p>'+sourceLink('https://lions354c.com/images/logo.png','로고 원본')+'</p><div class="source-actions"><a class="btn sm ghost" href="#settings-design">화면 디자인 열기</a></div></div>'+
+    '<h2>최근 지구 공지</h2>'+DISTRICT_NOTICES.map(item=>'<div class="greet"><b>'+esc(item.title)+'</b><p class="muted">'+esc(item.date)+'</p>'+
+      '<p>'+esc(item.summary)+'</p><p>'+sourceLink(item.url)+'</p>'+
+      (can('posts')?'<div class="source-actions">'+(S.posts.some(post=>post.id===item.id)?'<a class="btn sm ghost" href="#p-'+item.id+'">등록한 공지 보기</a>':
+      '<button type="button" class="btn sm ghost" data-district-notice="'+item.id+'">공지 작성</button>')+'</div>':'')+'</div>').join('')+'</main>';
+}
+function bindDistrictSources(){
+  $$('[data-district-notice]').forEach(button=>button.onclick=()=>{
+    const item=DISTRICT_NOTICES.find(source=>source.id===button.dataset.districtNotice);
+    if(!item||!can('posts')||S.posts.some(post=>post.id===item.id))return;
+    sheet('지구 공지를 게시판에 등록','<label class="f">제목<input name="title" required maxlength="60" value="'+esc(item.title)+'"></label>'+
+      '<label class="f">내용<textarea name="body" required>'+esc(item.summary)+'</textarea></label><p>'+sourceLink(item.url)+'</p>',async (fd,form)=>{
+      const submit=form.querySelector('[type=submit]');
+      if(submit.disabled||!can('posts'))return false;
+      const title=fd.title.trim(),body=fd.body.trim();
+      if(!title||!body){toast('제목과 내용을 입력해 주세요');return false}
+      const post={id:item.id,board:'notice',cohort:0,title,body,sourceUrl:item.url,author:ME().name,uid:ACC?.uid||'',at:today,photos:[],comments:[]};
+      if(DEMO){S.posts.push(post);return}
+      submit.disabled=true;
+      try{
+        const ref=F.doc(db,'posts',post.id);
+        const created=await F.runTransaction(db,async tx=>{
+          if((await tx.get(ref)).exists())return false;
+          tx.set(ref,post);
+          return true;
+        });
+        toast(created?'공지를 등록했어요':'이미 등록된 공지예요');
+      }catch(e){fail(e);return false}
+      finally{submit.disabled=false}
+    },'공지 등록');
+  });
+}
+function bindClubForm(form,read){
+  const initial=read(),button=form.querySelector('[type=submit]');
+  form.addEventListener('input',()=>{form.dataset.editing='true'});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(button.disabled||!S?.admin)return;
+    const values=read();
+    if(Object.hasOwn(values,'name')&&!values.name)return;
+    const changes=Object.fromEntries(Object.entries(values).filter(([key,value])=>value!==initial[key]));
+    if(!Object.keys(changes).length){toast('변경된 내용이 없어요');return}
+    form.dataset.editing='true';
+    button.disabled=true;
+    form.inert=true;
+    try{
+      if(await saveClubFields(changes)){
+        toast('저장했어요');
+        if(form.isConnected)render();
+      }
+    }catch(e){fail(e)}
+    finally{button.disabled=false;form.inert=false}
+  };
+}
+function bindBasic(form){
+  const name=form.elements.namedItem('name');
+  name.oninput=()=>name.setCustomValidity(name.value.trim()?'':'클럽 이름을 입력해 주세요.');
+  on('#fill-dabo',()=>{
+    for(const key of ['name','sub','founded','sponsor'])form.elements.namedItem(key).value=DABO[key];
+    name.setCustomValidity('');
+    form.dataset.editing='true';
+  });
+  bindClubForm(form,()=>{
+    const f=new FormData(form);
+    return {name:f.get('name').trim(),short:f.get('short').trim(),sub:f.get('sub').trim(),
+      founded:f.get('founded'),sponsor:f.get('sponsor').trim(),
+      fee:f.get('fee')===''?null:Number(f.get('fee')),intro:f.get('intro').trim()};
+  });
+}
+function bindDesign(form){
+  const input=form.elements.namedItem('logo'),remove=$('#remove-logo'),preview=$('#design-preview');
+  const saveButton=form.querySelector('[type=submit]');
+  let logo=S.club.logo||'',revision=0;
+  const read=()=>{
+    const f=new FormData(form);
+    return {logo,color:f.get('color'),theme:f.get('theme'),showStats:f.has('showStats'),showShortcuts:f.has('showShortcuts')};
+  };
+  const refresh=()=>{
+    const club={...S.club,...read()};
+    applyDesign(preview,club);
+    preview.innerHTML='<div inert>'+homeCover(club,upcomingEvents()[0],'h3')+(club.showShortcuts?homeShortcuts():'')+'</div>';
+    remove.hidden=!logo;
+  };
+  form.addEventListener('change',refresh);
+  input.onchange=async()=>{
+    if(!input.files.length)return;
+    const selection=++revision;
+    saveButton.disabled=true;
+    try{
+      const image=await resizeImg(input.files[0],320);
+      if(selection===revision)logo=image;
+    }catch(e){
+      if(selection===revision)toast('로고를 읽지 못했어요. 다른 이미지를 선택해 주세요.');
+    }finally{
+      if(selection===revision){saveButton.disabled=false;refresh()}
+    }
+  };
+  remove.onclick=()=>{
+    revision++;logo='';input.value='';
+    saveButton.disabled=false;
+    form.dataset.editing='true';
+    refresh();
+  };
+  on('#district-logo',()=>{
+    revision++;logo=DISTRICT_LOGO;input.value='';
+    saveButton.disabled=false;
+    form.dataset.editing='true';
+    refresh();
+  });
+  bindClubForm(form,read);
+  refresh();
+}
 
 function render(){
-  if(!S){document.getElementById('tabbar').innerHTML='';app.innerHTML=vGate();bindGate();return}
-  applyColor();
+  if(!S){applyBrand(emptyClub(GATE.club||'라이언스클럽'));document.getElementById('tabbar').innerHTML='';app.innerHTML=vGate();bindGate();return}
+  applyBrand(S.club);
   const h=location.hash.slice(1)||'home',i=h.indexOf('-'),p=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
   document.getElementById('tabbar').innerHTML=[['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>'<a href="#'+k+'" class="'+(tab===k?'on':'')+'">'+ic(c)+l+'</a>').join('');
   if(p==='board')ui.board=id||'all';
   const V={approve:vApprove,home:vHome,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
-  app.innerHTML=p==='m'?vMember(M(id)):p==='p'?vPost(S.posts.find(x=>x.id===id)):(V[p]||vHome)();
+  app.innerHTML=p==='m'?vMember(M(id)):p==='p'?vPost(S.posts.find(x=>x.id===id)):(V[p]||vHome)(id);
+  if(p==='settings'||p==='approve'){
+    const title=app.querySelector('.top h1')?.textContent;
+    if(title)document.title=title+' · '+(DEMO?'체험 모드':S.club.short||S.club.name);
+  }
   bind(p,id);
 }
 const $=(s)=>app.querySelector(s),$$=(s)=>app.querySelectorAll(s);
@@ -490,7 +735,7 @@ function bind(p,id){
   }
   if(p==='board'){
     $$('[data-board]').forEach(b=>b.onclick=()=>{history.replaceState(null,'',b.dataset.board==='all'?'#board':'#board-'+b.dataset.board);render()});
-    on('#fab',()=>{const bs=Object.entries(BOARDS).filter(([k])=>k!=='notice'||isAdmin());
+    on('#fab',()=>{const bs=Object.entries(BOARDS).filter(([k])=>k!=='notice'||can('posts'));
       sheet('글쓰기','<div class="two"><label class="f">게시판<select name="board" id="w-board">'+bs.map(([k,l])=>'<option value="'+k+'"'+(k===ui.board?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label class="f">대상<select name="cohort" id="w-cohort"><option value="0">전체</option>'+cohorts().map(c=>'<option value="'+c+'">'+c+'기</option>').join('')+'</select></label></div><label class="f">제목<input name="title" id="w-title" required maxlength="60"></label><label class="f">내용<textarea name="body" id="w-body"></textarea></label><label class="f">사진 (최대 6장)<input type="file" name="ph" id="w-ph" accept="image/*" multiple></label>',async (fd,f)=>{
         const files=[...f.querySelector('#w-ph').files].slice(0,6),photos=[];for(const x of files){try{photos.push(await resizeImg(x))}catch(e){}}
         S.posts.push({id:uid(),board:fd.board,cohort:+fd.cohort,title:fd.title,body:fd.body,author:ME().name,uid:ACC?ACC.uid:'',at:today,photos,comments:[]})},'올리기')});
@@ -501,7 +746,7 @@ function bind(p,id){
     $('#cmt').onsubmit=(e)=>{e.preventDefault();const t=$('#cmt-t').value.trim();if(!t)return;po.comments.push({a:ME().name,t,at:today});save();render()};
   }
   if(p==='more')on('#logout',(e)=>{e.preventDefault();F.signOut(auth).then(()=>location.reload())});
-  if(p==='approve')bindApprove();
+  if(p==='approve'&&isAdmin())bindApprove(id);
   if(p==='money'){
     $$('[data-due]').forEach(b=>b.onclick=()=>{ui.dueAll=b.dataset.due==='1';render()});
     $$('[data-paid]').forEach(b=>b.onclick=()=>{const a=S.dues[ym]=S.dues[ym]||[],k=b.dataset.paid,i=a.indexOf(k);if(i<0){a.push(k);if(S.club.fee)S.ledger.push({id:uid(),type:'in',amount:S.club.fee,memo:(+ym.slice(5))+'월 회비 · '+M(k).name,date:today,due:k})}else{a.splice(i,1);S.ledger=S.ledger.filter(l=>!(l.due===k&&l.date.startsWith(ym)))}save();render()});
@@ -513,8 +758,11 @@ function bind(p,id){
     on('#fab',()=>sheet('역대 회장 추가','<div class="two"><label class="f">대수<input name="cohort" id="pr-c" type="number" min="1" required></label><label class="f">임기<input name="term" id="pr-t" placeholder="예: 2025~2026"></label></div><label class="f">이름<input name="name" id="pr-n" required></label><label class="f">인사말<textarea name="greeting" id="pr-g"></textarea></label>',fd=>{S.presidents.push({id:uid(),cohort:+fd.cohort,name:fd.name,term:fd.term,greeting:fd.greeting});S.presidents.sort((a,b)=>b.cohort-a.cohort)},'추가'));
   }
   if(p==='install')on('#installBtn',async()=>{window.__inst.prompt();await window.__inst.userChoice;window.__inst=null;render()});
-  if(p==='settings'){
-    $('#setf').onsubmit=async(e)=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));Object.assign(S.club,{name:fd.name,short:fd.short||fd.name.slice(0,12),fee:+fd.fee||0,sub:fd.sub,intro:fd.intro,color:fd.color||S.club.color});if(fd.logo&&fd.logo.size){try{S.club.logo=await resizeImg(fd.logo,320)}catch(x){}}save();toast('저장했어요');render()};
+  if(p==='settings'&&isAdmin()){
+    if(id==='basic')bindBasic($('#club-basic'));
+    if(id==='design')bindDesign($('#club-design'));
+    if(id==='sources')bindDistrictSources();
+    if(id!=='data'||!Object.keys(PERMISSIONS).every(key=>can(key)))return;
     on('#export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='club-backup-'+today+'.json';a.click()});
     const im=$('#import');im.onchange=async()=>{try{const d=JSON.parse(await im.files[0].text());if(!d.club)throw 0;COLS.forEach(c=>d[c]=d[c]||[]);d.dues=d.dues||{};d.me=S.me;d.admin=S.admin;S=d;save();toast('불러왔어요');render()}catch(e){toast('백업 파일이 아니에요')}};
     on('#reset',function(){twice(this,'한 번 더 누르면 회원·일정·글·장부가 모두 지워집니다',()=>{const me=M(S.me);S.members=me?[me]:[];S.events=[];S.posts=[];S.ledger=[];S.presidents=[];S.dues={};save();toast('비웠어요');render()})});
@@ -525,7 +773,10 @@ function vGate(){
   const g=GATE,box=(t,b)=>'<main><section class="cover" style="margin-top:24px"><div class="logo">'+ini('라')+'</div><div class="sub">회원 전용 앱</div><h1>'+esc(g.club||'라이언스클럽')+'</h1></section><div class="greet" style="margin-top:16px"><b>'+t+'</b>'+b+'</div></main>';
   if(g.st==='loading')return box('불러오는 중…','<p class="muted">잠시만 기다려 주세요.</p>');
   if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. 구글 계정으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p><button class="btn full" id="gLogin">구글로 로그인</button>');
-  if(g.st==='setup')return box('처음 설정','<p>아직 클럽 데이터가 없어요. 지금 로그인한 계정('+esc(ACC.email)+')이 첫 관리자가 됩니다.</p><button class="btn full" id="gSeed">예시 데이터로 시작 (둘러보기용)</button><button class="btn full ghost" id="gEmpty" style="margin-top:10px">빈 명부로 시작</button>');
+  if(g.st==='setup')return box('처음 설정','<p>'+esc(ACC.email)+' 계정이 첫 관리자가 됩니다. 클럽 이름을 확인해 주세요.</p>'+
+    '<form id="setup-club"><label class="f">클럽 이름<input name="name" required maxlength="60" value="다보 라이온스"></label>'+
+    '<button class="btn full" type="submit" value="empty">빈 명부로 시작</button>'+
+    '<button class="btn full ghost" type="submit" value="sample" style="margin-top:10px">예시 데이터로 시작</button></form>');
   if(g.st==='pending')return box('승인 대기 중','<p>'+esc(ACC.email)+' 계정으로 가입을 요청했어요.<br>클럽 관리자가 승인하면 이 화면이 자동으로 바뀝니다.</p><button class="btn full ghost" id="gOut">다른 계정으로 로그인</button>');
   return box('연결 오류','<p>'+esc(g.msg||'서버에 연결하지 못했어요.')+'</p><button class="btn full" id="gRetry">다시 시도</button>');
 }
@@ -533,10 +784,21 @@ function bindGate(){
   on('#gLogin',async()=>{const pv=new F.GoogleAuthProvider();try{await F.signInWithPopup(auth,pv)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')F.signInWithRedirect(auth,pv);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('로그인하지 못했어요 ('+e.code+')')}});
   on('#gOut',()=>F.signOut(auth));
   on('#gRetry',()=>location.reload());
-  const boot=async(sample)=>{
-    const d=sample?seed():{v:2,club:seed().club,rules:'(회칙을 입력해 주세요)',dues:{},members:[],events:[],posts:[],ledger:[],presidents:[]};
+  const form=$('#setup-club');
+  if(!form)return;
+  const name=form.elements.namedItem('name');
+  name.oninput=()=>name.setCustomValidity(name.value.trim()?'':'클럽 이름을 입력해 주세요.');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const buttons=[...form.querySelectorAll('button')];
+    if(buttons[0].disabled||!name.value.trim())return;
+    buttons.forEach(button=>button.disabled=true);
+    const sample=e.submitter?.value==='sample',clubName=name.value.trim();
+    const d=sample?seed():{v:2,club:emptyClub(clubName),rules:'',dues:{},members:[],events:[],posts:[],ledger:[],presidents:[]};
+    if(sample)Object.assign(d.club,{name:clubName,short:''});
+    if(clubName===DABO.name)Object.assign(d.club,{sub:DABO.sub,founded:DABO.founded,sponsor:DABO.sponsor});
     let me=sample?d.members.find(m=>m.id===d.me):null;
-    if(!me){me={id:uid(),name:ACC.name||'관리자',cohort:0,role:'회장',company:'',title:'',phone:'',email:ACC.email,joined:today};d.members.push(me)}
+    if(!me){me={id:uid(),name:ACC.name||'관리자',cohort:0,role:'회원',company:'',title:'',phone:'',email:ACC.email,joined:today};d.members.push(me)}
     else me.email=ACC.email;
     try{
       const b=F.writeBatch(db);
@@ -544,59 +806,175 @@ function bindGate(){
       b.set(F.doc(db,'meta','public'),{name:d.club.name,ready:true});
       b.set(F.doc(db,'users',ACC.uid),{email:ACC.email,name:ACC.name,memberId:me.id,admin:true,at:today});
       await b.commit();
-    }catch(e){console.error(e);toast('처음 설정에 실패했어요 ('+(e.code||e.message)+')');return}
+    }catch(e){console.error(e);toast('처음 설정에 실패했어요 ('+(e.code||e.message)+')');buttons.forEach(button=>button.disabled=false);return}
     toast('설정 중… 잠시만요');
     Object.assign(ACC,{admin:true,memberId:me.id});
     last={meta:stab({club:d.club,rules:d.rules,dues:d.dues})};COLS.forEach(c=>last[c]={});
     S=d;S.me=me.id;S.admin=true;sync();listen();
   };
-  on('#gSeed',function(){this.disabled=true;boot(true)});
-  on('#gEmpty',function(){this.disabled=true;boot(false)});
 }
-function vApprove(){
-  if(!isAdmin()||DEMO)return header('가입 승인','more')+'<main><div class="empty">관리자만 볼 수 있어요.</div></main>';
-  const linked=new Set(USERS.map(u=>u.memberId)),free=S.members.filter(m=>!linked.has(m.id)).sort((a,b)=>b.cohort-a.cohort||a.name.localeCompare(b.name,'ko'));
-  const guess=(r)=>(free.find(m=>m.email&&m.email.toLowerCase()===(r.email||'').toLowerCase())||free.find(m=>m.name===r.name)||{}).id;
-  const opts=(sel)=>'<option value="new">새 회원으로 등록</option>'+free.map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+(m.cohort?m.cohort+'기 ':'')+esc(m.name)+'</option>').join('');
-  return header('가입 승인·계정 관리','more')+'<main><h2>승인 대기 <small>'+REQS.length+'명</small></h2>'+
-  (REQS.map(r=>'<div class="greet" data-req="'+esc(r.uid)+'"><b>'+esc(r.name||'(이름 없음)')+'</b> <span class="muted">'+esc(r.email)+'</span><label class="f" style="margin-top:8px">회원수첩의 누구인가요?<select data-link>'+opts(guess(r))+'</select></label><label class="toggle"><input type="checkbox" data-adm> 관리자 권한도 주기</label><div class="btns" style="margin-top:8px"><button class="btn sm" data-ok>승인</button><button class="btn sm ghost" data-no>거절</button></div></div>').join('')||'<p class="muted">대기 중인 요청이 없어요.</p>')+
-  '<h2>승인된 계정 <small>'+USERS.length+'명</small></h2><div class="box">'+USERS.map(u=>{const m=M(u.memberId);return '<div class="row" data-user="'+esc(u.uid)+'"><div class="n"><b>'+esc(m?m.name:u.name)+'</b>'+(u.admin?'<span class="adm">관리자</span>':'')+'<div>'+esc(u.email)+'</div></div>'+(u.uid===ACC.uid?'<span class="muted">나</span>':'<button class="btn sm ghost" data-tadm>'+(u.admin?'관리자 해제':'관리자로')+'</button><button class="btn sm ghost" data-rm>접근 해제</button>')+'</div>'}).join('')+'</div></main>';
+function gradeFields(grade){
+  return '<label class="f">계정 등급<select name="grade">'+selectOptions(GRADES,grade)+'</select></label>';
 }
-function bindApprove(){
-  $$('[data-req]').forEach(el=>{const r=REQS.find(x=>x.uid===el.dataset.req);
-    el.querySelector('[data-ok]').onclick=async()=>{let mid=el.querySelector('[data-link]').value;
-      if(mid==='new'){const m={id:uid(),name:r.name||r.email,cohort:0,role:'회원',company:'',title:'',phone:'',email:r.email,joined:today};S.members.push(m);save();mid=m.id}
-      try{await F.setDoc(F.doc(db,'users',r.uid),{email:r.email,name:r.name||'',memberId:mid,admin:el.querySelector('[data-adm]').checked,at:today});await F.deleteDoc(F.doc(db,'requests',r.uid));toast('승인했어요')}catch(e){fail(e)}};
-    el.querySelector('[data-no]').onclick=function(){twice(this,'정말 거절?',()=>F.deleteDoc(F.doc(db,'requests',r.uid)).catch(fail))};
+function vRoleDefaults(){
+  return header('등급별 기본 권한','approve')+'<main><p class="muted">모든 계정은 등급별 기본 권한을 따릅니다. 계정에서 허용 또는 차단을 지정하면 그 설정이 우선해요. 계정 승인과 권한 관리는 관리자만 할 수 있어요.</p>'+
+    ['admin','staff','member'].map(grade=>'<form class="greet" data-grade="'+grade+'"><h2>'+GRADES[grade]+'</h2>'+
+      Object.entries(PERMISSIONS).map(([key,label])=>'<label class="toggle"><input type="checkbox" name="'+key+'"'+(gradeAllows(grade,key)?' checked':'')+'> '+label+'</label>').join('')+
+      '<button class="btn sm" type="submit">'+GRADES[grade]+' 기본 권한 저장</button></form>').join('')+'</main>';
+}
+function accountRights(account){
+  return gradeFields(accountGrade(account))+'<fieldset><legend>계정별 권한</legend>'+
+    Object.entries(PERMISSIONS).map(([key,label])=>'<label class="f">'+label+'<select name="'+key+'">'+
+      selectOptions({inherit:'등급 기본값',allow:'허용',deny:'차단'},account.overrides?.[key]===true?'allow':account.overrides?.[key]===false?'deny':'inherit')+'</select></label>').join('')+
+    '</fieldset><p class="muted" data-effective></p>';
+}
+function vApprove(id){
+  if(!isAdmin())return header('가입 승인·계정 권한','more')+'<main><div class="empty">관리자만 볼 수 있어요.</div></main>';
+  if(id==='grades')return vRoleDefaults();
+  const users=DEMO?demoAccounts():USERS;
+  const linked=new Set(users.map(u=>u.memberId)),free=S.members.filter(m=>!linked.has(m.id)).sort((a,b)=>b.cohort-a.cohort||a.name.localeCompare(b.name,'ko'));
+  const guess=r=>(free.find(m=>m.email&&m.email.toLowerCase()===(r.email||'').toLowerCase())||free.find(m=>m.name===r.name)||{}).id;
+  const opts=sel=>(can('members')?'<option value="new">새 회원으로 등록</option>':'')+free.map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+(m.cohort?m.cohort+'기 ':'')+esc(m.name)+'</option>').join('');
+  return header('가입 승인·계정 권한','settings')+'<main><div class="box menu"><a href="#approve-grades">'+ic('gear')+'<span>등급별 기본 권한</span>'+ic('chev')+'</a></div>'+
+    (DEMO?'<p class="muted">가상 계정으로 권한을 설정해 볼 수 있어요.</p>':'<h2>승인 대기 <small>'+REQS.length+'명</small></h2>'+
+    (REQS.map(r=>'<form class="greet" data-req="'+esc(r.uid)+'"><b>'+esc(r.name||'(이름 없음)')+'</b> <span class="muted">'+esc(r.email)+'</span>'+
+      '<label class="f">연결할 회원<select name="memberId">'+opts(guess(r))+'</select></label>'+gradeFields('member')+
+      '<div class="btns"><button class="btn sm" type="submit">승인</button><button class="btn sm ghost" data-no type="button">거절</button></div></form>').join('')||'<p class="muted">대기 중인 요청이 없어요.</p>'))+
+    '<h2>승인된 계정 <small>'+users.length+'명</small></h2><div class="box">'+users.map(u=>{
+      const name=esc(M(u.memberId)?.name||u.name||u.email),grade=GRADES[accountGrade(u)];
+      const self=u.uid===(DEMO?'demo-admin':ACC.uid),owner=u.uid===S.owner;
+      return '<details class="account" data-account="'+esc(u.uid)+'"><summary><b>'+name+'</b><span class="adm">'+grade+'</span>'+
+        (self?' <span class="muted">나</span>':'')+'</summary>'+
+        (u.email?'<p class="muted">'+esc(u.email)+'</p>':'')+
+        (self||owner?'<p class="muted">'+(owner?'최초 관리자 계정이에요.':'내 계정의 등급과 권한은 다른 관리자가 변경할 수 있어요.')+'</p>':
+          '<form>'+accountRights(u)+'<div class="btns"><button class="btn sm" type="submit">계정 권한 저장</button>'+
+          (DEMO?'':'<button class="btn sm warn" data-rm type="button">접근 해제</button>')+'</div></form>')+'</details>';
+    }).join('')+'</div></main>';
+}
+function bindApprove(id){
+  const complete=async(form,action,message)=>{
+    const button=form.querySelector('[type=submit]');
+    if(button.disabled||!S?.admin)return;
+    button.disabled=true;
+    form.dataset.editing='true';
+    try{
+      if(await action()===false)return;
+      toast(message);
+      if(form.isConnected){
+        delete form.dataset.editing;
+        if(!app.querySelector('form[data-editing]'))render();
+      }
+    }catch(e){fail(e)}
+    finally{button.disabled=false}
+  };
+  if(id==='grades'){
+    $$('[data-grade]').forEach(form=>{
+      form.oninput=()=>{form.dataset.editing='true'};
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const grade=form.dataset.grade,fd=new FormData(form);
+        const permissions=Object.fromEntries(Object.keys(PERMISSIONS).map(key=>[key,fd.has(key)]));
+        complete(form,()=>DEMO?saveClubFields({roleDefaults:{...S.club.roleDefaults,[grade]:permissions}}):
+          F.updateDoc(F.doc(db,'meta','club'),{['club.roleDefaults.'+grade]:permissions}),'기본 권한을 저장했어요');
+      };
+    });
+    return;
+  }
+  $$('[data-req]').forEach(form=>{
+    const r=REQS.find(x=>x.uid===form.dataset.req);
+    form.oninput=()=>{form.dataset.editing='true'};
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const fd=new FormData(form);
+      let memberId=fd.get('memberId');
+      if(!memberId){toast('연결할 회원을 먼저 등록해 주세요');return}
+      const grade=fd.get('grade');
+      complete(form,async()=>{
+        const batch=F.writeBatch(db);
+        if(memberId==='new'){
+          memberId=uid();
+          batch.set(F.doc(db,'members',memberId),{id:memberId,name:r.name||r.email,cohort:0,role:'회원',company:'',title:'',phone:'',email:r.email,joined:today});
+        }
+        batch.set(F.doc(db,'users',r.uid),{email:r.email,name:r.name||'',memberId,grade,admin:grade==='admin',at:today});
+        batch.delete(F.doc(db,'requests',r.uid));
+        await batch.commit();
+      },'승인했어요');
+    };
+    form.querySelector('[data-no]').onclick=function(){twice(this,'정말 거절?',async()=>{
+      try{await F.deleteDoc(F.doc(db,'requests',r.uid));if(form.isConnected)render()}catch(e){fail(e)}
+    })};
   });
-  $$('[data-user]').forEach(el=>{const u=USERS.find(x=>x.uid===el.dataset.user);
-    const t=el.querySelector('[data-tadm]');if(t)t.onclick=()=>F.updateDoc(F.doc(db,'users',u.uid),{admin:!u.admin}).catch(fail);
-    const rm=el.querySelector('[data-rm]');if(rm)rm.onclick=function(){twice(this,'정말 해제?',()=>F.deleteDoc(F.doc(db,'users',u.uid)).catch(fail))};
+  $$('[data-account]').forEach(details=>{
+    const form=details.querySelector('form');
+    if(!form)return;
+    const account=(DEMO?demoAccounts():USERS).find(user=>user.uid===details.dataset.account);
+    const grade=form.elements.namedItem('grade');
+    const read=()=>{
+      const selected=grade.value,overrides={};
+      for(const key of Object.keys(PERMISSIONS)){
+        const value=form.elements.namedItem(key).value;
+        if(value!=='inherit')overrides[key]=value==='allow';
+      }
+      return {grade:selected,admin:selected==='admin',overrides};
+    };
+    const refresh=()=>{
+      const access=read();
+      const allowed=Object.entries(PERMISSIONS).filter(([key])=>can(key,access)).map(([,label])=>label);
+      form.querySelector('[data-effective]').textContent='적용 권한 · '+(allowed.join(', ')||'회원 기본 이용');
+    };
+    form.oninput=()=>{form.dataset.editing='true';refresh()};
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const access=read();
+      complete(form,async()=>{
+        if(DEMO){
+          const old={...account};
+          Object.assign(account,access);
+          if(!save()){Object.assign(account,old);return false}
+        }else await F.updateDoc(F.doc(db,'users',account.uid),access);
+      },'계정 권한을 저장했어요');
+    };
+    const remove=form.querySelector('[data-rm]');
+    if(remove)remove.onclick=function(){twice(this,'정말 해제?',async()=>{
+      try{await F.deleteDoc(F.doc(db,'users',account.uid));if(form.isConnected)render()}catch(e){fail(e)}
+    })};
+    refresh();
   });
 }
 
 /* ===== Firebase 연결 ===== */
 let unsubs=[],pend=false;
-function soft(){const a=document.activeElement;if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q'){pend=true;return}render()}
-app.addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(render,0)}});
+function soft(){if(S?.admin&&app.querySelector('form[data-editing]'))return;const a=document.activeElement;if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='q'){pend=true;return}render()}
+app.addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(soft,0)}});
 /* 열려 있는 수정 창이 옛 객체를 붙잡고 있어도 저장되도록, 같은 id의 객체는 그대로 두고 내용만 갱신 */
 const merge=(old,arr)=>{const om=new Map((old||[]).map(x=>[x.id,x]));return arr.map(n=>{const o=om.get(n.id);if(!o)return n;for(const k of Object.keys(o))if(!(k in n))delete o[k];return Object.assign(o,n)})};
 function lerr(e){console.error(e);if(!S){GATE={st:'error',club:GATE.club,msg:'데이터를 불러오지 못했어요 ('+(e.code||e.message)+')'};render()}}
-function stop(){unsubs.forEach(u=>u());unsubs=[]}
+function stop(){unsubs.forEach(u=>u());unsubs=[];stopAdmin()}
 function listen(){
   stop();const got=new Set(),need=COLS.length+1,D={};
   const ready=()=>{if(got.size<need)return;
     if(!S){S={v:2,me:ACC.memberId,admin:!!ACC.admin}}
-    Object.assign(S,D.meta||{});COLS.forEach(c=>S[c]=merge(S[c],D[c]||[]));S.presidents.sort((a,b)=>b.cohort-a.cohort);S.me=ACC.memberId;S.admin=!!ACC.admin;soft()};
+    Object.assign(S,D.meta||{});S.owner=D.owner;COLS.forEach(c=>S[c]=merge(S[c],D[c]||[]));S.presidents.sort((a,b)=>b.cohort-a.cohort);S.me=ACC.memberId;S.admin=!!ACC.admin;soft()};
   COLS.forEach(c=>unsubs.push(F.onSnapshot(F.collection(db,c),q=>{last[c]={};D[c]=q.docs.map(d=>{const x=Object.assign(d.data(),{id:d.id});last[c][d.id]=stab(x);return x});got.add(c);ready()},lerr)));
-  unsubs.push(F.onSnapshot(F.doc(db,'meta','club'),d=>{const v=d.data()||{};D.meta={club:v.club,rules:v.rules||'',dues:v.dues||{}};last.meta=stab(D.meta);got.add('meta');ready()},lerr));
-  unsubs.push(F.onSnapshot(F.doc(db,'users',ACC.uid),d=>{if(!d.exists()){location.reload();return}const u=d.data();if(u.admin!==ACC.admin||u.memberId!==ACC.memberId){Object.assign(ACC,u);if(S){S.admin=!!u.admin;S.me=u.memberId;soft()}if(u.admin)listenAdmin()}}));
+  unsubs.push(F.onSnapshot(F.doc(db,'meta','club'),d=>{const v=d.data()||{};D.meta={club:v.club,rules:v.rules||'',dues:v.dues||{}};D.owner=v.owner;last.meta=stab(D.meta);got.add('meta');ready()},lerr));
+  unsubs.push(F.onSnapshot(F.doc(db,'users',ACC.uid),d=>{
+    if(!d.exists()){location.reload();return}
+    const user=d.data(),wasAdmin=ACC.admin;
+    Object.assign(ACC,{overrides:{},grade:'member'},user);
+    if(S){S.admin=!!user.admin;S.me=user.memberId;soft()}
+    if(ACC.admin&&!wasAdmin)listenAdmin();
+    if(!ACC.admin&&wasAdmin)stopAdmin();
+  }));
   if(ACC.admin)listenAdmin();
 }
-let adminOn=false;
-function listenAdmin(){if(adminOn)return;adminOn=true;
-  unsubs.push(F.onSnapshot(F.collection(db,'requests'),q=>{REQS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('req',e)));
-  unsubs.push(F.onSnapshot(F.collection(db,'users'),q=>{USERS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('users',e)));
+let adminUnsubs=[];
+function stopAdmin(){adminUnsubs.forEach(unsub=>unsub());adminUnsubs=[];REQS=[];USERS=[]}
+function listenAdmin(){
+  if(adminUnsubs.length)return;
+  adminUnsubs=[
+    F.onSnapshot(F.collection(db,'requests'),q=>{REQS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('req',e)),
+    F.onSnapshot(F.collection(db,'users'),q=>{USERS=q.docs.map(d=>Object.assign(d.data(),{uid:d.id}));if(S)soft()},e=>console.error('users',e)),
+  ];
 }
 async function start(){
   if(DEMO){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.club)S=seed();render();return}
@@ -611,7 +989,7 @@ async function start(){
   }catch(e){console.error(e);GATE={st:'error',msg:'앱 구성 요소를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'};render();return}
   try{const p=await F.getDoc(F.doc(db,'meta','public'));if(p.exists())GATE.club=p.data().name}catch(e){}
   F.onAuthStateChanged(auth,async user=>{
-    stop();adminOn=false;S=null;ACC=null;REQS=[];USERS=[];last={};
+    stop();S=null;ACC=null;REQS=[];USERS=[];last={};
     if(!user){GATE.st='login';render();return}
     ACC={uid:user.uid,email:user.email||'',name:user.displayName||''};GATE.st='loading';render();
     try{
@@ -629,6 +1007,10 @@ async function start(){
 addEventListener('hashchange',()=>{scrollTo(0,0);render()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e});
 start();
+if(DEMO)addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue)return;
+  try{const data=JSON.parse(e.newValue);if(data.club){S=data;soft()}}catch(e){}
+});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

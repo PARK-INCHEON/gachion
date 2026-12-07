@@ -3,7 +3,7 @@ rules_version = '2';
 // 이 파일이 원본입니다. 고친 뒤에는 Firebase 콘솔 > Firestore > 규칙 에 붙여넣고 "게시"해야 적용됩니다.
 // 구조: meta/club(클럽 설정·회칙·회비 납부), meta/public(클럽 이름, 공개),
 //       members·events·posts·ledger·presidents(항목 하나당 문서 하나),
-//       users/{uid}(승인된 계정: memberId, admin), requests/{uid}(가입 요청)
+//       users/{uid}(승인된 계정: memberId, admin, grade, overrides), requests/{uid}(가입 요청)
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -11,7 +11,18 @@ service cloud.firestore {
     function approved() { return signedIn() && exists(userDoc()); }
     function me() { return get(userDoc()).data; }
     function admin() { return approved() && me().admin == true; }
+    function clubDoc() { return /databases/$(db)/documents/meta/club; }
+    function granted(key) {
+      let account = me();
+      let grade = account.admin == true ? 'admin' : (account.get('grade', 'member') == 'staff' ? 'staff' : 'member');
+      let club = get(clubDoc()).data;
+      let defaultValue = club.get(['club', 'roleDefaults', grade, key], grade == 'admin');
+      return club.owner == request.auth.uid || account.get(['overrides', key], defaultValue) == true;
+    }
+    function can(key) { return approved() && granted(key); }
     function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    function changed(key) { return request.resource.data.diff(resource.data).affectedKeys().hasAny([key]); }
 
     match /meta/public {
       allow read: if true;
@@ -26,7 +37,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.owner == request.auth.uid
         && getAfter(userDoc()).data.admin == true;
-      allow update: if admin() && request.resource.data.owner == resource.data.owner;
+      allow update: if approved() && onlyChanged(['club', 'dues', 'rules'])
+        && (!changed('club') || admin())
+        && (!changed('dues') || can('finance'))
+        && (!changed('rules') || can('records'));
     }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
@@ -34,7 +48,7 @@ service cloud.firestore {
         || (signedIn() && request.auth.uid == uid
             && !exists(/databases/$(db)/documents/meta/club)
             && getAfter(/databases/$(db)/documents/meta/club).data.owner == uid);
-      allow update, delete: if admin();
+      allow update, delete: if admin() && uid != get(clubDoc()).data.owner;
     }
     match /requests/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
@@ -43,35 +57,35 @@ service cloud.firestore {
     }
     match /members/{id} {
       allow read: if approved();
-      allow create, delete: if admin();
-      // 본인은 자기 정보를 고칠 수 있지만 직책·기수는 관리자만
-      allow update: if admin()
+      allow create, delete: if can('members');
+      // 본인은 자기 정보를 고칠 수 있지만 직책·기수는 명부 관리 권한이 있는 계정만
+      allow update: if can('members')
         || (approved() && me().memberId == id && onlyChanged(['name','company','title','phone','email','photo']));
     }
     match /events/{id} {
       allow read: if approved();
-      allow create, delete: if admin();
+      allow create, delete: if can('events');
       // 회원은 자기 참석 여부만
-      allow update: if admin()
+      allow update: if can('events')
         || (approved() && onlyChanged(['att'])
             && request.resource.data.att.diff(resource.data.att).affectedKeys().hasOnly([me().memberId]));
     }
     match /posts/{id} {
       allow read: if approved();
-      // 공지는 관리자만. 일반 회원은 자기 uid를 단 글만
-      allow create: if admin()
+      // 공지는 게시판 관리 권한이 있는 계정만. 일반 회원은 자기 uid를 단 글만
+      allow create: if can('posts')
         || (approved() && request.resource.data.uid == request.auth.uid
             && request.resource.data.board != 'notice');
-      allow update: if admin() || (approved() && onlyChanged(['comments']));
-      allow delete: if admin() || (approved() && resource.data.uid == request.auth.uid);
+      allow update: if can('posts') || (approved() && onlyChanged(['comments']));
+      allow delete: if can('posts') || (approved() && resource.data.uid == request.auth.uid);
     }
     match /ledger/{id} {
       allow read: if approved();
-      allow write: if admin();
+      allow write: if can('finance');
     }
     match /presidents/{id} {
       allow read: if approved();
-      allow write: if admin();
+      allow write: if can('records');
     }
   }
 }
