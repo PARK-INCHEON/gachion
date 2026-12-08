@@ -628,8 +628,17 @@ function openApprovalPushTest(){
   modal.el.querySelectorAll('[data-show-push],[data-register-push]').forEach(button=>button.onclick=async ()=>{
     button.disabled=true;
     status.textContent='이 기기의 알림 설정을 확인하는 중이에요.';
+    let permissionTimer;
     try{
-      if(await Notification.requestPermission()!=='granted'){
+      const permission=await Promise.race([
+        Notification.requestPermission(),
+        new Promise(resolve=>{permissionTimer=setTimeout(()=>resolve('unanswered'),10000)}),
+      ]);
+      if(permission==='unanswered'){
+        status.textContent='알림 권한 응답이 없어요. 폰 홈 화면에 설치한 앱이나 Chrome에서 열어 주세요.';
+        return;
+      }
+      if(permission!=='granted'){
         status.textContent='기기 설정에서 다보 라이온스의 알림을 허용해 주세요.';
         return;
       }
@@ -658,7 +667,7 @@ function openApprovalPushTest(){
       status.textContent='기기 등록이 끝났어요. 앱을 백그라운드로 보낸 뒤 이 기기로 원격 테스트 메시지를 보낼 수 있어요.';
     }catch{
       status.textContent='알림을 준비하지 못했어요. 홈 화면에서 앱을 다시 열어 시도해 주세요.';
-    }finally{button.disabled=false}
+    }finally{clearTimeout(permissionTimer);button.disabled=false}
   });
 }
 
