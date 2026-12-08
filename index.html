@@ -748,7 +748,9 @@ function activeOffice(timeline,date=officeToday()){
     entry.value&&entry.from<=date&&(!entry.to||date<=entry.to));
 }
 function clubTimeline(member){
-  return member.clubOffice||{base:member.role&&member.role!=='회원'?{value:member.role,label:member.role}:null,changes:[]};
+  const role=member.role;
+  const base=role&&role!=='회원'?{value:role,label:role}:null;
+  return {base,changes:[],...member.clubOffice};
 }
 const clubRole=member=>activeOffice(clubTimeline(member))?.value||'회원';
 function districtTimeline(office,club=S.club){
@@ -812,6 +814,10 @@ async function saveClubOffice(memberId,entry){
     return false;
   }
   const ref=F.doc(db,'members',memberId);
+  if(!entry.from){
+    await F.updateDoc(ref,{'clubOffice.changes':F.arrayUnion(entry)});
+    return true;
+  }
   await F.runTransaction(db,async tx=>{
     const member=await tx.get(ref);
     if(!member.exists())throw new Error('회원을 찾을 수 없어요.');
@@ -969,7 +975,7 @@ function memForm(m){const newMember=!m;m=m||{};
   '<div class="two"><label class="f">회사<input name="company" id="mf-company" value="'+esc(m.company||'')+'"></label><label class="f">직함<input name="title" id="mf-title" value="'+esc(m.title||'')+'"></label></div>'+
   '<label class="f">연락처<input name="phone" id="mf-phone" type="tel" value="'+esc(m.phone||'')+'"></label><label class="f">이메일<input name="email" id="mf-email" type="email" value="'+esc(m.email||'')+'"></label>'+
   (can('members')?'<label class="f">입회일<input name="joined" type="date" value="'+esc(m.joined)+'"></label>':'')+
-  (newMember&&can('members')?'<label class="f">클럽 직책<select name="role">'+ROLES.map(role=>'<option>'+esc(role)+'</option>').join('')+'</select></label>'+
+  (newMember&&can('members')?'<label class="f">클럽 직책<select name="role">'+selectOptions(Object.fromEntries(ROLES.map(role=>[role,role])),'회원')+'</select></label>'+
     '<fieldset class="office-date-inputs" hidden disabled>'+officeDateFields(true)+'</fieldset>':'');
 }
 async function readMemForm(fd,m){const f=fd.photo;Object.assign(m,{name:fd.name.trim(),company:fd.company.trim(),title:fd.title.trim(),phone:fd.phone.trim(),email:fd.email.trim()});if(fd.cohort!==undefined)m.cohort=+fd.cohort||0;if(fd.joined!==undefined)m.joined=fd.joined;if(f&&f.size){try{m.photo=await resizeImg(f,320)}catch(e){}}return m}
