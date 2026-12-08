@@ -608,6 +608,60 @@ function seed(){
 const FB_CFG={apiKey:"AIzaSyA7U_3SBHTGgenuz6JY5A7ZhdFYxn_vKFI",authDomain:"lionsclub-app-4e6e2.firebaseapp.com",projectId:"lionsclub-app-4e6e2",storageBucket:"lionsclub-app-4e6e2.firebasestorage.app",messagingSenderId:"674201135057",appId:"1:674201135057:web:0e3c8af4a54eb8cd7d22f0"};
 const FB_URL='https://www.gstatic.com/firebasejs/13.4.0/';
 const PUSH_PREF=KEY+'-approval-push';
+const PUSH_TEST_KEY='BKVn1C84fm1v9Z7SpCWQ7u59cK2PR6xWSvIy2180lUV-vyk1HGa7cgqLVswPonGZ4RjZGnSEUoEHj250XekTB8k';
+const PUSH_TEST_TITLE='다보 라이온스 · 푸시 테스트';
+async function approvalPushRegistration(){
+  await navigator.serviceWorker.register('sw.js');
+  return navigator.serviceWorker.ready;
+}
+function openApprovalPushTest(){
+  if(!S?.admin||!pushAvailable())return;
+  const account=ACC.uid;
+  const modal=sheet('앱 푸시 테스트','<p class="muted">이 기기에서 다보 라이온스가 시스템 알림을 띄울 수 있는지 확인할 수 있어요.</p>'+
+    '<div class="btns"><button type="button" class="btn sm" data-show-push>이 기기에 테스트 알림 띄우기</button>'+
+    '<button type="button" class="btn sm ghost" data-register-push>원격 테스트 기기 등록</button></div>'+
+    '<p class="muted" data-push-test-status role="status"></p><button type="button" class="btn sm ghost" data-copy-push hidden>기기 코드 복사</button>'+
+    '<div class="btns"><button type="button" class="btn sm ghost" data-close-test>닫기</button></div>');
+  const status=modal.el.querySelector('[data-push-test-status]');
+  const copy=modal.el.querySelector('[data-copy-push]');
+  modal.el.querySelector('[data-close-test]').onclick=modal.close;
+  modal.el.querySelectorAll('[data-show-push],[data-register-push]').forEach(button=>button.onclick=async ()=>{
+    button.disabled=true;
+    status.textContent='이 기기의 알림 설정을 확인하는 중이에요.';
+    try{
+      if(await Notification.requestPermission()!=='granted'){
+        status.textContent='기기 설정에서 다보 라이온스의 알림을 허용해 주세요.';
+        return;
+      }
+      const serviceWorkerRegistration=await approvalPushRegistration();
+      if(!S?.admin||ACC?.uid!==account)return;
+      if(button.hasAttribute('data-show-push')){
+        await serviceWorkerRegistration.showNotification(PUSH_TEST_TITLE,{
+          body:'새 가입 요청 알림이 여기에 표시됩니다. 눌러서 가입 승인 화면을 열 수 있어요.',
+          icon:'./icon-192.png',tag:'approval-device-test',
+        });
+        status.textContent='시스템 알림을 표시했어요. 알림 센터에서 확인해 주세요.';
+        return;
+      }
+      const messaging=await import(FB_URL+'firebase-messaging.js');
+      if(!await messaging.isSupported())throw new Error('브라우저의 원격 푸시 지원이 필요해요.');
+      const token=await messaging.getToken(messaging.getMessaging(auth.app),{vapidKey:PUSH_TEST_KEY,serviceWorkerRegistration});
+      if(!token||!S?.admin||ACC?.uid!==account)throw new Error('기기 등록 실패');
+      copy.hidden=false;
+      copy.onclick=async ()=>{
+        if(!S?.admin||ACC?.uid!==account)return;
+        try{
+          await navigator.clipboard.writeText(token);
+          status.textContent='기기 코드가 복사됐어요. Firebase의 테스트 메시지에만 사용해 주세요.';
+        }catch{status.textContent='이 브라우저에서 복사를 허용해 주세요.'}
+      };
+      status.textContent='기기 등록이 끝났어요. 앱을 백그라운드로 보낸 뒤 이 기기로 원격 테스트 메시지를 보낼 수 있어요.';
+    }catch{
+      status.textContent='알림을 준비하지 못했어요. 홈 화면에서 앱을 다시 열어 시도해 주세요.';
+    }finally{button.disabled=false}
+  });
+}
+
 let approvalPushConfig=null,approvalPushLoading=false,approvalPushBusy=false;
 let pushCallables;
 const pushAvailable=()=>('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);
@@ -633,11 +687,13 @@ function approvalPushView(){
     '앱을 닫아도 이 기기에서 새 가입 요청 알림을 받을 수 있어요.';
   return '<section class="box push-settings"><b>가입 요청 푸시 알림</b><p class="muted" aria-live="polite">'+status+'</p>'+
     (available&&(enabled||Notification.permission!=='denied')?'<button id="approval-push-toggle" class="btn sm ghost" type="button"'+
-    (approvalPushBusy?' disabled':'')+'>'+(enabled?'이 기기 푸시 끄기':'이 기기 푸시 켜기')+'</button>':'')+'</section>';
+    (approvalPushBusy?' disabled':'')+'>'+(enabled?'이 기기 푸시 끄기':'이 기기 푸시 켜기')+'</button>':'')+
+    (pushAvailable()?'<button id="approval-push-test" class="btn sm ghost" type="button">앱 푸시 테스트</button>':'')+'</section>';
 }
 function bindApprovalPush(){
   const account=ACC?.uid;
   if(!pushAvailable()||!account||!S?.admin)return;
+  on('#approval-push-test',openApprovalPushTest);
   if(approvalPushConfig===null&&!approvalPushLoading){
     approvalPushLoading=true;
     approvalPushCall('getApprovalPushConfig').then(({data})=>{
@@ -666,8 +722,7 @@ function bindApprovalPush(){
         }
         const messaging=await import(FB_URL+'firebase-messaging.js');
         if(!await messaging.isSupported())throw new Error('이 브라우저는 푸시 알림을 지원하지 않아요');
-        await navigator.serviceWorker.register('sw.js');
-        const registration=await navigator.serviceWorker.ready;
+        const registration=await approvalPushRegistration();
         const token=await messaging.getToken(messaging.getMessaging(auth.app),{
           vapidKey:approvalPushConfig.vapidKey,serviceWorkerRegistration:registration
         });
