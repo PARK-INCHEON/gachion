@@ -46,3 +46,9 @@
 - 배포: https://park-incheon.github.io/gachion/
 - 저장소: https://github.com/PARK-INCHEON/gachion
 - Firebase 콘솔: https://console.firebase.google.com/project/lionsclub-app-4e6e2
+
+## 관리자 가입 요청 알림
+- 운영 앱은 기존 가입 요청 수신을 사용해 관리자에게만 배너와 더보기 숫자 표시를 띄운다. 배너를 누르면 가입 승인 화면을 열고, 닫은 뒤 새 요청이 오면 다시 표시한다.
+- 앱이 닫힌 상태의 푸시 발송은 Cloud Functions와 Firebase Cloud Messaging을 사용한다. 2026-12-08 콘솔에서 프로젝트가 무료 Spark 요금제인 것을 확인했다. 운영 푸시 활성화에는 Blaze 전환과 함수 배포가 필요하다.
+- 활성화할 때 Firebase 프로젝트 설정의 Cloud Messaging에서 웹 푸시 공개 키를 확인하고 `functions/.env.lionsclub-app-4e6e2`에 `APPROVAL_PUSH_VAPID_KEY`를 설정한다. Firebase CLI 로그인 후 프로젝트를 확인하고 `firebase deploy --only functions --project lionsclub-app-4e6e2`를 실행한다. `approvalPushDevices`는 기존 규칙의 기본 차단을 적용하며 승인된 관리자의 함수 호출로만 등록한다.
+- 배포 후 관리자가 가입 승인 화면에서 기기별로 푸시를 켠다. 앱을 닫거나 백그라운드로 보낸 뒤 별도 테스트 가입 요청을 넣어 기기 알림 수신과 가입 승인 화면 열기를 확인한다.
