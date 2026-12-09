@@ -38,10 +38,10 @@ h2:first-child{margin-top:4px}
 h2 small,h2 a{font-size:14px;color:var(--sub);font-weight:400;text-decoration:none;white-space:nowrap}
 .muted{color:var(--sub);font-size:14px}
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
-.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--sub);text-decoration:none}
-.tabbar a svg{width:24px;height:24px}
-.tabbar a.on{color:var(--pri);font-weight:700}
-.tabbar a.on svg{box-sizing:content-box;padding:2px 10px;background:var(--soft);border-radius:999px;margin:-2px -10px}
+.nav-links a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--sub);text-decoration:none}
+.nav-links a svg{width:24px;height:24px}
+.nav-links a.on{color:var(--pri);font-weight:700}
+.nav-links a.on svg{box-sizing:content-box;padding:2px 10px;background:var(--soft);border-radius:999px;margin:-2px -10px}
 .request-count{position:absolute;top:3px;left:calc(50% + 7px);min-width:17px;padding:0 3px;border-radius:999px;background:var(--acc);color:#3a2a00;font-weight:700;font-size:11px;text-align:center}
 .request-alert{position:fixed;z-index:9;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;border:1px solid var(--pri);border-radius:14px;background:var(--bg);box-shadow:0 6px 24px #0003}
 .request-alert:empty{display:none}
@@ -287,11 +287,83 @@ label.f textarea{min-height:100px;resize:vertical}
 .org .ln{width:2px;height:16px;background:var(--line)}
 .note{font-size:13px;color:var(--sub);margin-top:24px;text-align:center}
 .adm{display:inline-block;font-size:12px;background:var(--acc);color:#3a2a00;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:3px}
+.tabbar:empty,.nav-brand{display:none}
+.nav-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar{display:block}
+.layout-choice{padding:12px 14px}
+.layout-choice label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.layout-choice select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+.layout-choice p{margin:6px 0 0}
+.kakao-login{margin-top:8px;background:#fee500;color:#191919}
+.kakao-login:hover{background:#f1d900}
+@media screen {
+  :is([data-layout=tablet],[data-layout=pc]){--app-width:1200px;--gutter:clamp(16px,3vw,36px)}
+  :is([data-layout=tablet],[data-layout=pc]) .app{max-width:var(--app-width)}
+  :is([data-layout=tablet],[data-layout=pc]) main{padding:var(--gutter)}
+  :is([data-layout=tablet],[data-layout=pc]) .top{padding-inline:var(--gutter)}
+  :is([data-layout=tablet],[data-layout=pc]) .home-main>.cover,:is([data-layout=tablet],[data-layout=pc]) .gate-main>.cover{margin-inline:calc(-1 * var(--gutter,16px));padding-inline:var(--gutter,16px)}
+  :is([data-layout=tablet],[data-layout=pc]) .home-main>.cover,:is([data-layout=tablet],[data-layout=pc]) .gate-main>.cover{margin-top:calc(-1 * var(--gutter))}
+  :is([data-layout=tablet],[data-layout=pc]) .chips{margin-inline:0;padding-inline:0;flex-wrap:wrap;overflow:visible}
+  :is([data-layout=tablet],[data-layout=pc]) .fab{right:max(16px,calc((100% - var(--app-width)) / 2 + var(--gutter)))}
+  [data-layout=tablet] .tabbar{max-width:var(--app-width)}
+  [data-layout=pc]{--nav-height:58px}
+  [data-layout=pc] .tabbar{position:sticky;top:0;left:auto;bottom:auto;transform:none;max-width:none;padding:0;border-top:0;border-bottom:1px solid var(--line)}
+  [data-layout=pc] .nav-inner{max-width:var(--app-width);min-height:var(--nav-height);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px var(--gutter)}
+  [data-layout=pc] .nav-brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:none}
+  [data-layout=pc] .nav-brand img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+  [data-layout=pc] .nav-brand span{overflow:hidden;text-overflow:ellipsis}
+  [data-layout=pc] .nav-links{display:flex;gap:3px;flex:none}
+  [data-layout=pc] .nav-links a{flex-direction:row;gap:6px;padding:9px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
+  [data-layout=pc] .nav-links a:hover,[data-layout=pc] .nav-links a.on{background:var(--soft);color:var(--pri)}
+  [data-layout=pc] .nav-links a svg{box-sizing:border-box;width:20px;height:20px;margin:0;padding:0;background:none}
+  [data-layout=pc] .request-count{position:static}
+  [data-layout=pc] .app[data-page]{padding-bottom:74px;min-height:calc(100dvh - var(--nav-height))}
+  [data-layout=pc] .app[data-page] .top{top:calc(var(--nav-height) + 1px)}
+  [data-layout=pc] .request-alert{bottom:24px;left:auto;right:max(16px,calc((100% - var(--app-width)) / 2 + var(--gutter)));transform:none}
+  [data-layout=pc] .fab,[data-layout=pc] .toast{bottom:24px}
+  :is([data-layout=tablet],[data-layout=pc]) .sheetbg{align-items:center;padding:20px}
+  :is([data-layout=tablet],[data-layout=pc]) .sheet{max-width:560px;border-radius:20px;padding:16px 22px 22px}
+  :is([data-layout=tablet],[data-layout=pc]) .sheet .grab{display:none}
+  #app[data-page=gate] main,#app[data-page=install] main{max-width:640px;margin-inline:auto}
+  #app[data-page=gate] .cover{border-radius:0 0 14px 14px}
+  :is([data-layout=tablet],[data-layout=pc]) #app:is([data-page=m],[data-page=p],[data-page=rules]) main{max-width:800px;margin-inline:auto}
+}
+@media screen and (min-width:600px){
+  :is([data-layout=tablet],[data-layout=pc]) .home-main>.cover{padding-block:30px}
+  :is([data-layout=tablet],[data-layout=pc]) .home-main .stats a{padding:12px}
+  :is([data-layout=tablet],[data-layout=pc]) .home-main .district-banner{min-height:170px;padding:20px}
+  :is([data-layout=tablet],[data-layout=pc]) .home-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  :is([data-layout=tablet],[data-layout=pc]) .home-columns section>h2{margin-top:0}
+  :is([data-layout=tablet],[data-layout=pc]) .member-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  :is([data-layout=tablet],[data-layout=pc]) .member-list .row:nth-last-child(2):nth-child(odd){border-bottom:0}
+  :is([data-layout=tablet],[data-layout=pc]) .gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+}
+@media screen and (min-width:900px){
+  [data-layout=pc] .home-main>.cover h1{font-size:clamp(32px,4vw,46px)}
+  [data-layout=pc] .events-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+  [data-layout=pc] .events-calendar{align-self:start;padding:12px;border:1px solid var(--line);border-radius:14px}
+  [data-layout=pc] .cal button{aspect-ratio:auto;min-height:48px}
+  [data-layout=pc] .gallery{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media screen and (min-width:1050px){
+  [data-layout=pc] .member-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-layout=pc] .member-list .row:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--line)}
+  [data-layout=pc] .member-list .row:nth-last-child(-n+3):nth-child(3n+1),
+  [data-layout=pc] .member-list .row:nth-last-child(-n+2):nth-child(3n+2){border-bottom:0}
+}
+@media screen and (max-width:599px){
+  [data-layout=pc] .nav-inner{padding-inline:6px}
+  [data-layout=pc] .nav-brand{display:none}
+  [data-layout=pc] .nav-links{display:grid;width:100%}
+  [data-layout=pc] .nav-links a{justify-content:center;padding:9px 3px;font-size:13px}
+  [data-layout=pc] .nav-links a svg{display:none}
+  [data-layout=pc] .sheetbg{padding:8px}
+}
 @media print{body{background:#fff}.tabbar,.top,.fab,.noprint,.chips,.search{display:none!important}.app{max-width:none;padding:0}.row{break-inside:avoid}}
 </style>
 
+<nav class="tabbar" id="tabbar" aria-label="주 메뉴"></nav>
 <div class="app" id="app"></div>
-<nav class="tabbar" id="tabbar"></nav>
 <div id="request-alert" class="request-alert noprint" aria-live="polite"></div>
 
 <script>
@@ -312,6 +384,22 @@ const fmtD=(s)=>{const d=parseD(s);return (d.getMonth()+1)+'월 '+d.getDate()+'�
 const ago=(s)=>{const n=Math.round((parseD(today)-parseD(s))/864e5);return n<=0?'오늘':n<7?n+'일 전':fmtD(s)};
 const ini=(s)=>esc((s||'?').slice(0,1));
 const KEY='club-app-v2';
+const LAYOUT_KEY=KEY+'-layout';
+const LAYOUTS={auto:'자동',mobile:'모바일 모드',pc:'PC 모드'};
+const wideScreen=matchMedia('(min-width: 900px)');
+const tabletScreen=matchMedia('(min-width: 600px)');
+let layoutMode='auto';
+try{
+  const saved=localStorage.getItem(LAYOUT_KEY);
+  if(Object.hasOwn(LAYOUTS,saved))layoutMode=saved;
+}catch{}
+function applyLayout(){
+  document.documentElement.dataset.layout=layoutMode==='auto'?
+    (wideScreen.matches?'pc':tabletScreen.matches?'tablet':'mobile'):layoutMode;
+}
+wideScreen.addEventListener('change',applyLayout);
+tabletScreen.addEventListener('change',applyLayout);
+applyLayout();
 const ROLES=['회장','직전회장','제1부회장','제2부회장','제3부회장','총무','재무','이사','라이온테이머','테일트위스터','고문','회원'];
 const OFFICERS=['직전회장','제1부회장','제2부회장','제3부회장','총무','재무'];
 const BOARDS={notice:'공지',free:'자유',family:'경조사',photo:'사진첩'};
@@ -594,6 +682,7 @@ function seed(){
    웹 설정값은 공개돼도 되는 값입니다(보안은 firestore.rules가 담당). */
 const FB_CFG={apiKey:"AIzaSyA7U_3SBHTGgenuz6JY5A7ZhdFYxn_vKFI",authDomain:"lionsclub-app-4e6e2.firebaseapp.com",projectId:"lionsclub-app-4e6e2",storageBucket:"lionsclub-app-4e6e2.firebasestorage.app",messagingSenderId:"674201135057",appId:"1:674201135057:web:0e3c8af4a54eb8cd7d22f0"};
 const FB_URL='https://www.gstatic.com/firebasejs/13.4.0/';
+const KAKAO_PROVIDER='oidc.kakao';
 const PUSH_PREF=KEY+'-approval-push';
 const PUSH_TEST_KEY='BKVn1C84fm1v9Z7SpCWQ7u59cK2PR6xWSvIy2180lUV-vyk1HGa7cgqLVswPonGZ4RjZGnSEUoEHj250XekTB8k';
 const PUSH_TEST_TITLE='다보 라이온스 · 푸시 테스트';
@@ -1088,12 +1177,12 @@ function districtHomeLinks(){
 function vHome(){
   const c=S.club,up=upcomingEvents(),n=up[0];
   const ns=S.posts.filter(p=>p.board==='notice'||p.board==='family').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at.localeCompare(a.at)).slice(0,3);
-  return '<main>'+homeCover(c,n)+installCallout()+(c.showShortcuts!==false?homeShortcuts():'')+
+  return '<main class="home-main">'+homeCover(c,n)+installCallout()+(c.showShortcuts!==false?homeShortcuts():'')+
   (c.intro?'<p class="muted club-intro">'+esc(c.intro)+'</p>':'')+
   (c.founded||c.sponsor?'<p class="muted club-facts">'+
     [c.founded?'창립 '+esc(c.founded.replaceAll('-','. ')):'',c.sponsor?'스폰서 클럽 '+esc(c.sponsor):''].filter(Boolean).join(' · ')+'</p>':'')+
-  districtHomeLinks()+'<h2>다가오는 일정 <a href="#events">전체 보기</a></h2><div class="box">'+(up.slice(0,3).map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div>'+
-  '<h2>공지·경조사 <a href="#board">게시판</a></h2><div class="box">'+(ns.map(postRow).join('')||'<p class="muted">새 글이 없어요.</p>')+'</div></main>';
+  districtHomeLinks()+'<div class="home-columns"><section><h2>다가오는 일정 <a href="#events">전체 보기</a></h2><div class="box">'+(up.slice(0,3).map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div></section>'+
+  '<section><h2>공지·경조사 <a href="#board">게시판</a></h2><div class="box">'+(ns.map(postRow).join('')||'<p class="muted">새 글이 없어요.</p>')+'</div></section></div></main>';
 }
 
 function vMembers(){
@@ -1107,8 +1196,8 @@ function vMembers(){
   if(ui.coh==='off')list.sort((a,b)=>ord(clubRole(a))-ord(clubRole(b))||b.cohort-a.cohort);
   else list.sort((a,b)=>(b.cohort-a.cohort)||ord(clubRole(a))-ord(clubRole(b))||a.name.localeCompare(b.name,'ko'));
   let body;
-  if(ui.coh==='all'&&!q){const g={};list.forEach(m=>{const k=m.cohort?m.cohort+'기':'기수 없음';(g[k]=g[k]||[]).push(m)});body=Object.entries(g).map(([k,ms])=>'<div class="grp">'+k+' · '+ms.length+'명</div><div class="box">'+ms.map(memRow).join('')+'</div>').join('')}
-  else body=list.length?'<div class="box">'+list.map(memRow).join('')+'</div>':'<div class="empty">찾는 회원이 없어요.</div>';
+  if(ui.coh==='all'&&!q){const g={};list.forEach(m=>{const k=m.cohort?m.cohort+'기':'기수 없음';(g[k]=g[k]||[]).push(m)});body=Object.entries(g).map(([k,ms])=>'<div class="grp">'+k+' · '+ms.length+'명</div><div class="box member-list">'+ms.map(memRow).join('')+'</div>').join('')}
+  else body=list.length?'<div class="box member-list">'+list.map(memRow).join('')+'</div>':'<div class="empty">찾는 회원이 없어요.</div>';
   return header('회원수첩',null,'<button class="ib" id="print" aria-label="명부 인쇄" title="명부 인쇄·PDF">'+ic('print')+'</button>')+'<main>'+
   '<input class="search" id="q" type="search" placeholder="이름, 회사, 직책, 연락처로 검색" value="'+esc(ui.q)+'">'+
   '<div class="chips">'+[['all','전체'],['off','클럽 임원'],['district','지구 직책'],...cs.map(c=>[String(c),c+'기'])].map(([k,l])=>'<button data-coh="'+k+'" class="'+(String(ui.coh)===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
@@ -1150,11 +1239,11 @@ function vEvents(){
   for(let i=0;i<first;i++)cells+='<span></span>';
   for(let d=1;d<=days;d++){const k=Y+'-'+pad(Mo+1)+'-'+pad(d);cells+='<button type="button" data-day="'+k+'" class="'+(k===today?'t ':'')+(k===ui.sel?'sel':'')+'">'+d+(has.has(k)?'<i></i>':'')+'</button>'}
   const sel=evs.filter(e=>e.date===ui.sel),up=evs.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)),past=evs.filter(e=>e.date<today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-  return header('일정')+'<main>'+
-  '<div class="calhead"><button class="ib" data-mon="-1" aria-label="이전 달">'+ic('back')+'</button><b>'+Y+'년 '+(Mo+1)+'월</b><button class="ib" data-mon="1" aria-label="다음 달">'+ic('chev')+'</button></div><div class="cal">'+cells+'</div>'+
+  return header('일정')+'<main><div class="events-layout"><div class="events-calendar">'+
+  '<div class="calhead"><button class="ib" data-mon="-1" aria-label="이전 달">'+ic('back')+'</button><b>'+Y+'년 '+(Mo+1)+'월</b><button class="ib" data-mon="1" aria-label="다음 달">'+ic('chev')+'</button></div><div class="cal">'+cells+'</div></div><div>'+
   '<h2>'+fmtD(ui.sel)+'</h2><div class="box">'+(sel.map(evRow).join('')||'<p class="muted">이 날은 일정이 없어요.</p>')+'</div>'+
   '<h2>다가오는 일정</h2><div class="box">'+(up.map(evRow).join('')||'<p class="muted">예정된 일정이 없어요.</p>')+'</div>'+
-  (past.length?'<h2>지난 일정</h2><div class="box">'+past.map(evRow).join('')+'</div>':'')+'</main>'+(can('events')?'<button class="fab" id="fab" aria-label="일정 추가">'+ic('plus')+'</button>':'');
+  (past.length?'<h2>지난 일정</h2><div class="box">'+past.map(evRow).join('')+'</div>':'')+'</div></div></main>'+(can('events')?'<button class="fab" id="fab" aria-label="일정 추가">'+ic('plus')+'</button>':'');
 }
 
 function vBoard(){
@@ -1181,7 +1270,8 @@ function vMore(){
   const me=ME();
   return header('더보기')+'<main><a class="row" href="#m-'+me.id+'"><span class="av">'+(me.photo?'<img src="'+esc(me.photo)+'" alt="">':ini(me.name))+'</span><div class="n"><b>'+esc(me.name)+'</b>'+(isAdmin()||ACC&&accountGrade(ACC)==='staff'?'<span class="adm">'+(isAdmin()?'관리자':'운영진')+'</span>':'')+'<div>'+(me.cohort?me.cohort+'기 · ':'')+esc(me.company||'')+'</div></div>'+ic('chev')+'</a>'+
   '<h2>클럽</h2><div class="box menu"><a href="#money">'+ic('won')+'<span>회비·결산</span></a><a href="#org">'+ic('org')+'<span>조직도·임원</span></a><a href="#presidents">'+ic('star')+'<span>역대 회장</span><small>'+S.presidents.length+'명</small></a><a href="#rules">'+ic('rule')+'<span>회칙</span></a><a href="#district">'+ic('book')+'<span>354-C지구 자료</span></a></div>'+
-  '<h2>앱</h2><div class="box menu">'+(canOfferInstall()?'<a href="#install" data-install>'+ic('down')+'<span>폰에 설치하기</span></a>':'')+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
+  '<h2>앱</h2><div class="box layout-choice"><label>화면 모드<select id="layout-mode">'+selectOptions(LAYOUTS,layoutMode)+'</select></label><p class="muted">자동은 화면 크기에 맞춰 메뉴와 배치를 바꿔요.</p></div>'+
+  '<div class="box menu">'+(canOfferInstall()?'<a href="#install" data-install>'+ic('down')+'<span>폰에 설치하기</span></a>':'')+(isAdmin()?'<a href="#approve">'+ic('user')+'<span>가입 승인·계정 권한</span>'+(REQS.length?'<small class="adm">'+REQS.length+'</small>':'')+'</a>':'')+(isAdmin()?'<a href="#settings">'+ic('gear')+'<span>관리자 설정</span></a>':'')+(DEMO?'':'<a href="#" id="logout">'+ic('back')+'<span>로그아웃</span><small>'+esc(ACC&&ACC.email||'')+'</small></a>')+'</div>'+
   '<p class="note">'+esc(S.club.name)+(DEMO?' · 체험 모드: 이 기기에만 저장돼요.':' · 회원 전용 · 모든 기기에서 함께 보여요.')+'</p></main>';
 }
 
@@ -1601,9 +1691,11 @@ function renderRequestAlert(){
   });
 }
 function render(){
+  const navigation=document.getElementById('tabbar');
   if(!S){
     applyBrand(emptyClub(GATE.club||DABO.name));
-    document.getElementById('tabbar').innerHTML='';
+    navigation.innerHTML='';
+    app.dataset.page=location.hash==='#install'?'install':'gate';
     renderRequestAlert();
     if(location.hash==='#install'){app.innerHTML=vInstall();bindInstallButtons()}
     else{app.innerHTML=vGate();bindGate();bindInstallButtons()}
@@ -1612,7 +1704,11 @@ function render(){
   applyBrand(S.club);
   const h=location.hash.slice(1)||'home',i=h.indexOf('-'),p=i<0?h:h.slice(0,i),id=i<0?'':h.slice(i+1);
   const tab={home:'home',members:'members',m:'members',events:'events',board:'board',p:'board'}[p]||'more';
-  document.getElementById('tabbar').innerHTML=[['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>'<a href="#'+k+'" class="'+(tab===k?'on':'')+'">'+ic(c)+l+(k==='more'&&S.admin?'<small class="request-count" data-request-count hidden></small>':'')+'</a>').join('');
+  app.dataset.page=p;
+  navigation.innerHTML='<div class="nav-inner"><a class="nav-brand" href="#home"><img src="'+LIONS_EMBLEM+'" alt=""><span>'+esc(S.club.name)+'</span></a><div class="nav-links">'+
+    [['home','홈','home'],['members','회원수첩','book'],['events','일정','cal'],['board','게시판','board'],['more','더보기','more']].map(([k,l,c])=>
+      '<a href="#'+k+'"'+(tab===k?' class="on" aria-current="page"':'')+'>'+ic(c)+l+
+      (k==='more'&&S.admin?'<small class="request-count" data-request-count hidden></small>':'')+'</a>').join('')+'</div></div>';
   renderRequestAlert();
   if(p==='board')ui.board=id||'all';
   const V={approve:vApprove,home:vHome,district:vDistrict,members:vMembers,events:vEvents,board:vBoard,more:vMore,money:vMoney,rules:vRules,org:vOrg,presidents:vPresidents,install:vInstall,settings:vSettings};
@@ -1697,7 +1793,15 @@ function bind(p,id){
     on('#pinPost',()=>{po.pin=!po.pin;save();render()});
     $('#cmt').onsubmit=(e)=>{e.preventDefault();const t=$('#cmt-t').value.trim();if(!t)return;po.comments.push({a:ME().name,t,at:today});save();render()};
   }
-  if(p==='more')on('#logout',e=>{e.preventDefault();signOutFromApp().catch(fail)});
+  if(p==='more'){
+    const layout=$('#layout-mode');
+    layout.onchange=()=>{
+      layoutMode=layout.value;
+      try{localStorage.setItem(LAYOUT_KEY,layoutMode)}catch{}
+      applyLayout();
+    };
+    on('#logout',e=>{e.preventDefault();signOutFromApp().catch(fail)});
+  }
   if(p==='approve'&&isAdmin())bindApprove(id);
   if(p==='money'){
     $$('[data-due]').forEach(b=>b.onclick=()=>{ui.dueAll=b.dataset.due==='1';render()});
@@ -1722,19 +1826,60 @@ function bind(p,id){
 /* ===== 로그인·가입 승인 화면 ===== */
 function vGate(){
   const g=GATE,club={name:g.club||DABO.name,logo:LIONS_EMBLEM,sub:'회원 전용 앱'};
-  const box=(t,b)=>'<main><section class="cover">'+brandHeading(club,'h1')+'</section>'+
+  const box=(t,b)=>'<main class="gate-main"><section class="cover">'+brandHeading(club,'h1')+'</section>'+
     '<div class="greet" style="margin-top:16px"><b>'+t+'</b>'+b+'</div></main>';
   if(g.st==='loading')return box('불러오는 중…','<p class="muted">잠시만 기다려 주세요.</p>');
-  if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. 구글 계정으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p><button class="btn full" id="gLogin">구글로 로그인</button>'+installCallout());
+  if(g.st==='login')return box('로그인','<p>클럽 회원만 볼 수 있어요. '+(g.kakao?'구글 또는 카카오 계정':'구글 계정')+'으로 로그인해 주세요.<br>처음 로그인하면 관리자가 승인한 뒤 들어올 수 있어요.</p>'+
+    '<button class="btn full" id="gLogin">구글로 로그인</button>'+
+    (g.kakao?'<button class="btn full kakao-login" id="kLogin">카카오 로그인</button>':'')+installCallout());
+  if(g.st==='join')return box('가입 요청','<p>관리자가 회원수첩에서 확인할 수 있도록 이름을 입력해 주세요.</p>'+
+    '<form id="join-club"><label class="f">이름<input name="name" required maxlength="60" autocomplete="name"></label>'+
+    '<button class="btn full" type="submit">가입 요청 보내기</button></form>'+
+    '<button class="btn full ghost" style="margin-top:8px" id="gOut">다른 계정으로 로그인</button>');
   if(g.st==='setup')return box('처음 설정','<p>'+esc(ACC.email)+' 계정이 첫 관리자가 됩니다. 클럽 이름을 확인해 주세요.</p>'+
     '<form id="setup-club"><label class="f">클럽 이름<input name="name" required maxlength="60" value="다보 라이온스"></label>'+
     '<button class="btn full" type="submit" value="empty">빈 명부로 시작</button>'+
     '<button class="btn full ghost" type="submit" value="sample" style="margin-top:10px">예시 데이터로 시작</button></form>');
-  if(g.st==='pending')return box('승인 대기 중','<p>'+esc(ACC.email)+' 계정으로 가입을 요청했어요.<br>클럽 관리자가 승인하면 이 화면이 자동으로 바뀝니다.</p><button class="btn full ghost" id="gOut">다른 계정으로 로그인</button>');
+  if(g.st==='pending')return box('승인 대기 중','<p>'+esc(ACC.email||ACC.name||'카카오')+' 계정으로 가입을 요청했어요.<br>클럽 관리자가 승인하면 이 화면이 자동으로 바뀝니다.</p><button class="btn full ghost" id="gOut">다른 계정으로 로그인</button>');
   return box('연결 오류','<p>'+esc(g.msg||'서버에 연결하지 못했어요.')+'</p><button class="btn full" id="gRetry">다시 시도</button>');
 }
+function signInError(error){
+  if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(error.code))return;
+  toast(error.code==='auth/account-exists-with-different-credential'?
+    '기존에 가입한 로그인 방식으로 계속해 주세요.':'로그인하지 못했어요 ('+error.code+')');
+}
+async function requestClubMembership(uid,name,existing=false){
+  if(!existing)await F.setDoc(F.doc(db,'requests',uid),{email:ACC.email,name,at:today});
+  if(ACC?.uid!==uid)return;
+  ACC.name=name;
+  unsubs.push(F.onSnapshot(F.doc(db,'users',uid),doc=>{if(doc.exists())location.reload()},()=>{}));
+  GATE.st='pending';
+  render();
+}
 function bindGate(){
-  on('#gLogin',async()=>{const pv=new F.GoogleAuthProvider();try{await F.signInWithPopup(auth,pv)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')F.signInWithRedirect(auth,pv);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('로그인하지 못했어요 ('+e.code+')')}});
+  async function signIn(provider){
+    try{await F.signInWithPopup(auth,provider)}
+    catch(error){
+      if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(error.code)){
+        try{await F.signInWithRedirect(auth,provider)}catch(redirectError){signInError(redirectError)}
+      }else signInError(error);
+    }
+  }
+  on('#gLogin',()=>signIn(new F.GoogleAuthProvider()));
+  on('#kLogin',()=>signIn(new F.OAuthProvider(KAKAO_PROVIDER)));
+  const join=$('#join-club');
+  if(join)join.onsubmit=async event=>{
+    event.preventDefault();
+    const input=join.elements.namedItem('name');
+    const name=input.value.trim();
+    if(!name){input.value='';input.reportValidity();return}
+    const submit=join.querySelector('[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    try{await requestClubMembership(ACC.uid,name)}
+    catch(error){fail(error)}
+    finally{submit.disabled=false}
+  };
   on('#gOut',()=>F.signOut(auth));
   on('#gRetry',()=>location.reload());
   const form=$('#setup-club');
@@ -1947,9 +2092,9 @@ async function start(){
     const fa=F.initializeApp(FB_CFG);
     db=F.initializeFirestore(fa,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
     auth=F.getAuth(fa);
-    F.getRedirectResult(auth).catch(e=>toast('로그인하지 못했어요 ('+e.code+')'));
+    F.getRedirectResult(auth).catch(signInError);
   }catch(e){console.error(e);GATE={st:'error',msg:'앱 구성 요소를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'};render();return}
-  try{const p=await F.getDoc(F.doc(db,'meta','public'));if(p.exists())GATE.club=p.data().name}catch(e){}
+  try{const p=await F.getDoc(F.doc(db,'meta','public'));if(p.exists()){GATE.club=p.data().name;GATE.kakao=p.data().kakaoLogin===true}}catch(e){}
   F.onAuthStateChanged(auth,async user=>{
     stop();S=null;ACC=null;REQS=[];USERS=[];last={};dismissedRequests.clear();approvalPushConfig=null;approvalPushLoading=false;
     if(!user){GATE.st='login';render();return}
@@ -1960,9 +2105,14 @@ async function start(){
       const p=await F.getDoc(F.doc(db,'meta','public'));
       if(!p.exists()){GATE.st='setup';render();return}
       GATE.club=p.data().name;
-      await F.setDoc(F.doc(db,'requests',user.uid),{email:ACC.email,name:ACC.name,at:today});
-      GATE.st='pending';render();
-      unsubs.push(F.onSnapshot(F.doc(db,'users',user.uid),d=>{if(d.exists())location.reload()},()=>{}));
+      if(user.providerData.some(provider=>provider.providerId===KAKAO_PROVIDER)){
+        const request=await F.getDoc(F.doc(db,'requests',user.uid));
+        if(ACC?.uid!==user.uid)return;
+        if(request.exists()){await requestClubMembership(user.uid,request.data().name,true);return}
+        GATE.st='join';render();
+        return;
+      }
+      await requestClubMembership(user.uid,ACC.name);
     }catch(e){console.error(e);GATE={st:'error',club:GATE.club,msg:'데이터를 불러오지 못했어요 ('+(e.code||e.message)+')'};render()}
   });
 }
